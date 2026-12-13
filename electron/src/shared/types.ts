@@ -1,0 +1,63 @@
+export type DownloadStatus =
+  | 'pending'
+  | 'running'
+  | 'paused'
+  | 'completed'
+  | 'failed'
+  | 'canceled'
+
+export interface MirrorStation {
+  name: string
+  urlPrefix: string
+  format: string
+  enabled: boolean
+}
+
+export interface SpeedTestResult {
+  station: MirrorStation
+  resolvedUrl: string
+  latencyMs: number
+  success: boolean
+  error: string
+}
+
+export interface DownloadSegment {
+  index: number
+  start: number
+  end: number
+  downloaded: number
+  status: string
+  isCompleted: boolean
+}
+
+export interface DownloadTask {
+  id: string
+  originalUrl: string
+  resolvedUrl: string
+  fileName: string
+  saveFolder: string
+  savePath: string
+  totalBytes: number
+  downloadedBytes: number
+  progress: number
+  status: DownloadStatus
+  statusMessage: string
+  createdAt: string
+  completedAt?: string
+  threadCount: number
+  supportsRange: boolean
+  segments: DownloadSegment[]
+  /** 瞬时下载速度（字节/秒），用于 Motrix 列表「下行」列 */
+  downloadSpeedBps?: number
+}
+
+export type AppPage = 'tasks' | 'add' | 'mirrors' | 'settings'
+
+export interface AppSettings {
+  defaultDownloadFolder: string
+  defaultThreadCount: number
+  sidebarColor: 'blue' | 'violet' | 'pink' | 'orange' | 'gold' | 'green' | 'cyan' | 'gray'
+  uiShell: 'classic-winui' | 'electron-motrix'
+  language: string
+  theme: 'light' | 'dark' | 'system'
+}

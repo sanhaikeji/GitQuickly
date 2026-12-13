@@ -1,0 +1,74 @@
+<Page
+    x:Class="GitQuickly.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:GitQuickly"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="设置" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,24" Foreground="{StaticResource TextPrimaryBrush}"/>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="下载设置" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"/>
+
+                <TextBlock Grid.Row="1" Text="默认保存位置" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <Grid Grid.Row="2" Margin="0,8,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="DefaultFolderTextBox" Grid.Column="0" IsReadOnly="True" Style="{StaticResource UrlTextBoxStyle}"/>
+                    <Button x:Name="BrowseButton" Grid.Column="1" Content="浏览..." Style="{StaticResource SecondaryButtonStyle}" Margin="12,0,0,0" Click="BrowseButton_Click"/>
+                </Grid>
+
+                <TextBlock Grid.Row="3" Text="默认线程数" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBox x:Name="DefaultThreadCountTextBox" Grid.Row="3" Width="120" HorizontalAlignment="Left" Margin="0,28,0,0" Text="4" TextChanged="DefaultThreadCountTextBox_TextChanged" Style="{StaticResource UrlTextBoxStyle}"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+            <StackPanel Spacing="12">
+                <TextBlock Text="界面模式" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBlock Text="经典为原版布局与配色；Motrix 为实验性深色侧栏与页面过渡动画（完整效果建议切换后重启应用）。" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                <RadioButtons x:Name="UiModeRadioButtons" SelectionChanged="UiModeRadioButtons_SelectionChanged">
+                    <RadioButton x:Name="ClassicModeRadio" Content="经典模式（默认）" Tag="Classic" IsChecked="True"/>
+                    <RadioButton x:Name="MotrixModeRadio" Content="Motrix 风格（实验性）" Tag="Motrix"/>
+                </RadioButtons>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="关于" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"/>
+                <TextBlock Grid.Row="1" Text="GitQuickly" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="VersionTextBlock" Grid.Row="2" Text="版本：-" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                <TextBlock Grid.Row="3" Text="GitHub 下载加速与任务管理工具" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

@@ -1,0 +1,50 @@
+import { dialog, ipcMain, shell } from 'electron'
+import type { AppSettings } from '../shared/types'
+import { downloadManager } from './services/downloadManager'
+import { getBuiltInStations } from './services/mirror'
+import { loadSettings, saveSettings } from './services/settings'
+import { testAll } from './services/speedTest'
+
+export function registerIpc(): void {
+  ipcMain.handle('settings:get', () => loadSettings())
+  ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => saveSettings(patch))
+
+  ipcMain.handle('mirrors:list', () => getBuiltInStations())
+  ipcMain.handle('mirrors:test', (_e, url: string) => testAll(getBuiltInStations(), url))
+
+  ipcMain.handle('tasks:list', () => downloadManager.snapshot())
+  ipcMain.on('tasks:subscribe', (event) => {
+    const wc = event.sender
+    const unsub = downloadManager.subscribe((tasks) => {
+      if (!wc.isDestroyed()) wc.send('tasks:updated', tasks)
+    })
+    wc.once('destroyed', unsub)
+  })
+
+  ipcMain.handle(
+    'tasks:create',
+    (_e, payload: { originalUrl: string; resolvedUrl: string; fileName: string; saveFolder: string; threadCount: number }) => {
+      return downloadManager.createTask(
+        payload.originalUrl,
+        payload.resolvedUrl,
+        payload.fileName,
+        payload.saveFolder,
+        payload.threadCount,
+      )
+    },
+  )
+  ipcMain.handle('tasks:pause', (_e, id: string) => downloadManager.pauseTask(id))
+  ipcMain.handle('tasks:resume', (_e, id: string) => downloadManager.resumeTask(id))
+  ipcMain.handle('tasks:retry', (_e, id: string) => downloadManager.retryTask(id))
+  ipcMain.handle('tasks:remove', (_e, id: string) => downloadManager.removeTask(id))
+  ipcMain.handle('tasks:clearCompleted', () => downloadManager.clearCompleted())
+
+  ipcMain.handle('dialog:pickFolder', async (_e, defaultPath?: string) => {
+    const result = await dialog.showOpenDialog({ defaultPath, properties: ['openDirectory'] })
+    return result.canceled ? null : result.filePaths[0] ?? null
+  })
+
+  ipcMain.handle('shell:showItem', (_e, filePath: string) => {
+    shell.showItemInFolder(filePath)
+  })
+}

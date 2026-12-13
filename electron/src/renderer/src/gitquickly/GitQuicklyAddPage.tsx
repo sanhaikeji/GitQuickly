@@ -1,0 +1,1 @@
+export { AddPage as GitQuicklyAddPage } from '../pages/AddPage'

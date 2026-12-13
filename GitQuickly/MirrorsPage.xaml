@@ -1,0 +1,56 @@
+<Page
+    x:Class="GitQuickly.MirrorsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:GitQuickly"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <InfoBar
+            x:Name="StatusInfoBar"
+            Grid.Row="0"
+            IsOpen="True"
+            Severity="Informational"
+            Title="状态"
+            Message="输入链接并点击“重新测速”检测各加速站延迟"
+            IsClosable="False"/>
+
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="UrlTextBox" Grid.Column="0" Style="{StaticResource UrlTextBoxStyle}" PlaceholderText="https://github.com/..." KeyDown="UrlTextBox_KeyDown"/>
+            <Button x:Name="RetestButton" Grid.Column="1" Content="重新测速" Style="{StaticResource AccentButtonStyle}" Margin="12,0,0,0" Click="RetestButton_Click"/>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="0,16,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="按 HTTP 首包时间排序，越短越快" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12"/>
+
+                <ListView x:Name="ResultListView" Grid.Row="1" ItemTemplate="{StaticResource MirrorResultTemplate}" ItemContainerStyle="{StaticResource MirrorListViewItemStyle}" SelectionMode="None">
+                    <ListView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Vertical"/>
+                        </ItemsPanelTemplate>
+                    </ListView.ItemsPanel>
+                </ListView>
+
+                <TextBlock x:Name="EmptyResultsText" Grid.Row="1" Text="输入链接并点击“重新测速”开始检测" Foreground="{StaticResource TextTertiaryBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

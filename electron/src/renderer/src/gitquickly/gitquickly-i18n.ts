@@ -1,0 +1,118 @@
+import { i18n } from '@renderer/lib/i18n'
+
+const bundles = {
+  'zh-CN': {
+    gitquickly: {
+      nav: { downloads: '下载', github: 'GitHub 加速', settings: '设置' },
+      github: {
+        title: 'GitHub 加速',
+        hint: '输入 GitHub 链接，检测各加速镜像延迟',
+        needUrl: '请输入链接',
+        testing: '测速中…',
+        test: '测速',
+        best: '最佳 {{name}} · {{ms}} ms',
+        allFailed: '全部失败',
+        failed: '测速失败',
+        useMirror: '用此镜像下载',
+      },
+      add: {
+        urls: '链接',
+        saveDir: '保存目录',
+        fileName: '文件名',
+        resolvedUrl: '加速后的链接',
+        connections: '连接数',
+        browse: '浏览',
+        testing: '测速中…',
+        test: '测速并选择镜像',
+        needUrl: '请输入链接',
+        testingMirrors: '正在测速各加速站…',
+        best: '最佳：{{name}} · {{ms}} ms',
+        allFailed: '所有加速站均不可用',
+        failed: '测速失败',
+        needTest: '请先完成测速',
+      },
+      about: {
+        iconAlt: 'GitQuickly 图标',
+        version: '版本 {{version}}',
+        tagline: '测出更快的 GitHub 镜像，再用分段下载把文件拉下来。',
+        author: '作者',
+        license: '许可证',
+        attribution:
+          '界面来源于开源项目 Motrix（MIT License）。GitQuickly 使用其窗口、侧栏与列表样式，下载与测速由本应用自行实现。',
+      },
+      menu: {
+        app: 'GitQuickly',
+        about: '关于 GitQuickly',
+        download: '下载',
+        newDownload: '新建下载…',
+        allDownloads: '全部下载',
+      },
+    },
+    settings: {
+      cards: {
+        appearance: { desc: '主题、语言与侧栏颜色' },
+        downloads: { desc: '默认保存目录与连接数' },
+        about: { title: '关于 GitQuickly', desc: '版本、作者，以及界面来源于 Motrix' },
+      },
+    },
+  },
+  'en-US': {
+    gitquickly: {
+      nav: { downloads: 'Downloads', github: 'GitHub accelerate', settings: 'Settings' },
+      github: {
+        title: 'GitHub accelerate',
+        hint: 'Paste a GitHub URL and compare mirror latency',
+        needUrl: 'Enter a URL',
+        testing: 'Testing…',
+        test: 'Test',
+        best: 'Best {{name}} · {{ms}} ms',
+        allFailed: 'All mirrors failed',
+        failed: 'Speed test failed',
+        useMirror: 'Download with this mirror',
+      },
+      add: {
+        urls: 'URL',
+        saveDir: 'Save folder',
+        fileName: 'File name',
+        resolvedUrl: 'Resolved URL',
+        connections: 'Connections',
+        browse: 'Browse',
+        testing: 'Testing…',
+        test: 'Test mirrors',
+        needUrl: 'Enter a URL',
+        testingMirrors: 'Testing mirrors…',
+        best: 'Best: {{name}} · {{ms}} ms',
+        allFailed: 'No mirror is available',
+        failed: 'Speed test failed',
+        needTest: 'Run a speed test first',
+      },
+      about: {
+        iconAlt: 'GitQuickly icon',
+        version: 'Version {{version}}',
+        tagline: 'Find a faster GitHub mirror, then download the file in segments.',
+        author: 'Author',
+        license: 'License',
+        attribution:
+          'The interface comes from the open-source project Motrix (MIT License). GitQuickly reuses its window, sidebar, and list styling. Downloads and mirror tests are implemented by this app.',
+      },
+      menu: {
+        app: 'GitQuickly',
+        about: 'About GitQuickly',
+        download: 'Download',
+        newDownload: 'New download…',
+        allDownloads: 'All downloads',
+      },
+    },
+    settings: {
+      cards: {
+        appearance: { desc: 'Theme, language, and sidebar color' },
+        downloads: { desc: 'Default folder and connections' },
+        about: { title: 'About GitQuickly', desc: 'Version, author, and the Motrix interface credit' },
+      },
+    },
+  },
+} as const
+
+for (const [lng, bundle] of Object.entries(bundles)) {
+  i18n.addResourceBundle(lng, 'translation', bundle, true, true)
+}

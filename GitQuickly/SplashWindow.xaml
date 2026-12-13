@@ -1,0 +1,321 @@
+<Window
+    x:Class="GitQuickly.SplashWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="GitQuickly">
+
+    <Grid x:Name="RootGrid" Opacity="0">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#0A1F35"/>
+                <GradientStop Offset="0.5" Color="#0F2845"/>
+                <GradientStop Offset="1" Color="#1A2F45"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- 背景装饰：径向光斑 -->
+        <Ellipse x:Name="BackgroundGlow" Width="600" Height="600" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-80,0,0">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#200078D4"/>
+                    <GradientStop Offset="1" Color="Transparent"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- 中心 Logo 区域 -->
+        <Grid Width="240" Height="240" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-60,0,0">
+            <!-- 外圈光晕（脉冲） -->
+            <Ellipse x:Name="GlowEllipse" Width="220" Height="220" Opacity="0">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Offset="0" Color="#500078D4"/>
+                        <GradientStop Offset="0.6" Color="#200078D4"/>
+                        <GradientStop Offset="1" Color="Transparent"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="GlowTransform" ScaleX="0.7" ScaleY="0.7"/>
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <!-- 分层 Logo（Canvas 内绝对定位） -->
+            <Canvas x:Name="LogoCanvas" Width="240" Height="240">
+                <!-- Layer 1（最底层，最深色，最大偏移） -->
+                <Border x:Name="Layer1" Width="140" Height="140" CornerRadius="32"
+                        Background="#1F3A5F" Opacity="0" Canvas.Left="50" Canvas.Top="70">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="Layer1Transform" Y="50"/>
+                    </Border.RenderTransform>
+                </Border>
+
+                <!-- Layer 2 -->
+                <Border x:Name="Layer2" Width="140" Height="140" CornerRadius="32"
+                        Background="#2A5F8F" Opacity="0" Canvas.Left="50" Canvas.Top="56">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="Layer2Transform" Y="50"/>
+                    </Border.RenderTransform>
+                </Border>
+
+                <!-- Layer 3 -->
+                <Border x:Name="Layer3" Width="140" Height="140" CornerRadius="32"
+                        Background="#3A8FC0" Opacity="0" Canvas.Left="50" Canvas.Top="42">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="Layer3Transform" Y="50"/>
+                    </Border.RenderTransform>
+                </Border>
+
+                <!-- Layer 4（顶层，AccentBlue） -->
+                <Border x:Name="Layer4" Width="140" Height="140" CornerRadius="32"
+                        Background="#0078D4" Opacity="0" Canvas.Left="50" Canvas.Top="28">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="Layer4Transform" Y="50"/>
+                    </Border.RenderTransform>
+                </Border>
+
+                <!-- 顶部高光（细微反光） -->
+                <Border x:Name="Layer4Highlight" Width="140" Height="60" CornerRadius="32,32,0,0"
+                        Opacity="0" Canvas.Left="50" Canvas.Top="28">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#40FFFFFF"/>
+                            <GradientStop Offset="1" Color="Transparent"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <!-- 字母 GQ -->
+                <TextBlock x:Name="LogoText" Text="GQ" Foreground="White" FontSize="56" FontWeight="Bold"
+                           Canvas.Left="50" Canvas.Top="78" Width="140" Height="140"
+                           TextAlignment="Center" VerticalAlignment="Center" Opacity="0">
+                    <TextBlock.RenderTransform>
+                        <ScaleTransform x:Name="LogoTextTransform" ScaleX="0.3" ScaleY="0.3"/>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+            </Canvas>
+        </Grid>
+
+        <!-- 主标题 -->
+        <TextBlock x:Name="TitleText" Text="GitQuickly" Foreground="White" FontSize="34" FontWeight="SemiBold"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,160,0,0" Opacity="0">
+            <TextBlock.RenderTransform>
+                <TranslateTransform x:Name="TitleTransform" Y="15"/>
+            </TextBlock.RenderTransform>
+        </TextBlock>
+
+        <!-- 副标题 -->
+        <TextBlock x:Name="SubtitleText" Text="GitHub 下载加速与任务管理" Foreground="#A0FFFFFF" FontSize="13"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,210,0,0" Opacity="0">
+            <TextBlock.RenderTransform>
+                <TranslateTransform x:Name="SubtitleTransform" Y="10"/>
+            </TextBlock.RenderTransform>
+        </TextBlock>
+
+        <!-- 底部加载进度条容器 -->
+        <Grid VerticalAlignment="Bottom" Margin="0,0,0,80" HorizontalAlignment="Center" Width="240" Opacity="1">
+            <ProgressBar x:Name="LoadingBar" Height="2" Minimum="0" Maximum="100" Value="0"
+                         Foreground="#0078D4" Background="#33FFFFFF" Opacity="0"/>
+        </Grid>
+
+        <!-- 底部加载文字 -->
+        <TextBlock x:Name="LoadingText" Text="正在初始化..." Foreground="#80FFFFFF" FontSize="11"
+                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,60" Opacity="0"/>
+
+        <!-- 版本号 -->
+        <TextBlock x:Name="VersionText" Text="v1.0.0" Foreground="#60FFFFFF" FontSize="10"
+                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28" Opacity="0"/>
+
+        <Grid.Resources>
+            <Storyboard x:Name="SplashStoryboard" Completed="SplashStoryboard_Completed">
+
+                <!-- 阶段 0：RootGrid 渐入 (0-300ms) -->
+                <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.3" BeginTime="0:0:0">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 背景光斑渐入 (0-800ms) -->
+                <DoubleAnimation Storyboard.TargetName="BackgroundGlow" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.8" BeginTime="0:0:0">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 1：Layer1 滑入 (200-700ms) -->
+                <DoubleAnimation Storyboard.TargetName="Layer1" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="0.55" Duration="0:0:0.5" BeginTime="0:0:0.2">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="Layer1Transform" Storyboard.TargetProperty="Y"
+                                 From="50" To="0" Duration="0:0:0.5" BeginTime="0:0:0.2">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 2：Layer2 (350-850ms) -->
+                <DoubleAnimation Storyboard.TargetName="Layer2" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="0.7" Duration="0:0:0.5" BeginTime="0:0:0.35">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="Layer2Transform" Storyboard.TargetProperty="Y"
+                                 From="50" To="0" Duration="0:0:0.5" BeginTime="0:0:0.35">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 3：Layer3 (500-1000ms) -->
+                <DoubleAnimation Storyboard.TargetName="Layer3" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="0.85" Duration="0:0:0.5" BeginTime="0:0:0.5">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="Layer3Transform" Storyboard.TargetProperty="Y"
+                                 From="50" To="0" Duration="0:0:0.5" BeginTime="0:0:0.5">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 4：Layer4 (650-1150ms) -->
+                <DoubleAnimation Storyboard.TargetName="Layer4" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.5" BeginTime="0:0:0.65">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="Layer4Transform" Storyboard.TargetProperty="Y"
+                                 From="50" To="0" Duration="0:0:0.5" BeginTime="0:0:0.65">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 顶部高光渐入 (850-1250ms) -->
+                <DoubleAnimation Storyboard.TargetName="Layer4Highlight" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="0.6" Duration="0:0:0.4" BeginTime="0:0:0.85">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 5：光晕脉冲 (900-1500ms) -->
+                <DoubleAnimation Storyboard.TargetName="GlowEllipse" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.4" BeginTime="0:0:0.9">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="GlowTransform" Storyboard.TargetProperty="ScaleX"
+                                 From="0.7" To="1.1" Duration="0:0:0.6" BeginTime="0:0:0.9">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="GlowTransform" Storyboard.TargetProperty="ScaleY"
+                                 From="0.7" To="1.1" Duration="0:0:0.6" BeginTime="0:0:0.9">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 6：LogoText 缩放 + 渐入 (900-1400ms，带 BackEase 回弹) -->
+                <DoubleAnimation Storyboard.TargetName="LogoText" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.3" BeginTime="0:0:0.9">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="LogoTextTransform" Storyboard.TargetProperty="ScaleX"
+                                 From="0.3" To="1" Duration="0:0:0.5" BeginTime="0:0:0.9">
+                    <DoubleAnimation.EasingFunction>
+                        <BackEase EasingMode="EaseOut" Amplitude="0.3"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="LogoTextTransform" Storyboard.TargetProperty="ScaleY"
+                                 From="0.3" To="1" Duration="0:0:0.5" BeginTime="0:0:0.9">
+                    <DoubleAnimation.EasingFunction>
+                        <BackEase EasingMode="EaseOut" Amplitude="0.3"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 7：主标题渐入 + 滑入 (1400-1900ms) -->
+                <DoubleAnimation Storyboard.TargetName="TitleText" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.5" BeginTime="0:0:1.4">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="TitleTransform" Storyboard.TargetProperty="Y"
+                                 From="15" To="0" Duration="0:0:0.5" BeginTime="0:0:1.4">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 8：副标题渐入 + 滑入 (1600-2100ms) -->
+                <DoubleAnimation Storyboard.TargetName="SubtitleText" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.5" BeginTime="0:0:1.6">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="SubtitleTransform" Storyboard.TargetProperty="Y"
+                                 From="10" To="0" Duration="0:0:0.5" BeginTime="0:0:1.6">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 9：加载条出现 + 进度增长 (1800-3000ms) -->
+                <DoubleAnimation Storyboard.TargetName="LoadingBar" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.3" BeginTime="0:0:1.8"/>
+                <DoubleAnimation Storyboard.TargetName="LoadingBar" Storyboard.TargetProperty="Value"
+                                 From="0" To="100" Duration="0:0:1.2" BeginTime="0:0:1.8">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseInOut"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+
+                <!-- 阶段 10：加载文字渐入 (2000-2400ms) -->
+                <DoubleAnimation Storyboard.TargetName="LoadingText" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="1" Duration="0:0:0.4" BeginTime="0:0:2.0"/>
+
+                <!-- 阶段 11：版本号渐入 (2200-2600ms) -->
+                <DoubleAnimation Storyboard.TargetName="VersionText" Storyboard.TargetProperty="Opacity"
+                                 From="0" To="0.5" Duration="0:0:0.4" BeginTime="0:0:2.2"/>
+
+            </Storyboard>
+
+            <Storyboard x:Name="FadeOutStoryboard" Completed="FadeOutStoryboard_Completed">
+                <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity"
+                                 From="1" To="0" Duration="0:0:0.5" BeginTime="0:0:0">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseIn"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="GlowTransform" Storyboard.TargetProperty="ScaleX"
+                                 From="1.1" To="1.4" Duration="0:0:0.5" BeginTime="0:0:0">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseIn"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="GlowTransform" Storyboard.TargetProperty="ScaleY"
+                                 From="1.1" To="1.4" Duration="0:0:0.5" BeginTime="0:0:0">
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseIn"/>
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
+        </Grid.Resources>
+    </Grid>
+</Window>
