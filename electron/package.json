@@ -1,6 +1,6 @@
 {
   "name": "gitquickly-electron",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "GitQuickly — Motrix UI shell for GitHub accelerated downloads",
   "main": "./out/main/index.js",
   "type": "module",
@@ -71,7 +71,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "artifactName": "GitQuickly-Setup-${version}-${arch}.${ext}",
-      "shortcutName": "GitQuickly"
+      "shortcutName": "GitQuickly",
+      "include": "build/installer.nsh"
     },
     "portable": {
       "artifactName": "GitQuickly-Portable-${version}-${arch}.${ext}"
