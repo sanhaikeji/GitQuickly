@@ -14,8 +14,12 @@ function mapSidebarColor(c: GqSettings['sidebarColor']): string {
 }
 
 function resolvedLanguage(preference: string): string {
-  if (preference && preference !== 'system') return preference
-  return app.getLocale() || 'zh-CN'
+  const raw = preference && preference !== 'system' ? preference : app.getLocale() || 'zh-CN'
+  const lower = raw.toLowerCase().replace(/_/g, '-')
+  if (lower.startsWith('zh-tw') || lower.startsWith('zh-hant')) return 'zh-TW'
+  if (lower.startsWith('zh')) return 'zh-CN'
+  if (lower.startsWith('en')) return 'en-US'
+  return raw || 'zh-CN'
 }
 
 function buildMotrixSettings(gq: GqSettings) {

@@ -36,9 +36,14 @@ document.documentElement.classList.remove('dark')
 document.documentElement.classList.add('light')
 document.documentElement.style.colorScheme = 'light'
 document.documentElement.dataset.sidebarColor = 'gray'
-void bootstrapRendererLocale('main').then((locale) => {
-  if (locale === 'en-US' && !window.motrix) return applyRendererLocale('zh-CN')
-  return locale
+void bootstrapRendererLocale('main').then(async (locale) => {
+  const { applyGitQuicklyI18n } = await import('./gitquickly-i18n')
+  if (locale === 'en-US' && !window.motrix) {
+    await applyRendererLocale('zh-CN')
+    applyGitQuicklyI18n('zh-CN')
+    return
+  }
+  applyGitQuicklyI18n(locale)
 })
 
 const rootEl = document.getElementById('root')

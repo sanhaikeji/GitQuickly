@@ -1,130 +1,145 @@
 import { i18n } from '@renderer/lib/i18n'
 
-const bundles = {
-  'zh-CN': {
-    gitquickly: {
-      nav: { downloads: '下载', github: 'GitHub 加速', settings: '设置' },
-      github: {
-        title: 'GitHub 加速',
-        hint: '输入 GitHub 链接，检测各加速镜像延迟',
-        needUrl: '请输入链接',
-        testing: '测速中…',
-        test: '测速',
-        best: '最佳 {{name}} · {{ms}} ms',
-        allFailed: '全部失败',
-        failed: '测速失败',
-        useMirror: '用此镜像下载',
-        addRelay: '添加中转',
-        relayName: '名称',
-        relayUrl: '中转前缀',
-        relayHint: '例如 https://ghproxy.net/ 。先保存到本机，再打开 GitHub Issue 提交到公开 Pages 目录。',
-        relayAdded: '已添加中转 {{name}}',
-        relayNeed: '请填写名称和 https 中转链接',
-      },
-      add: {
-        urls: '链接',
-        saveDir: '保存目录',
-        fileName: '文件名',
-        resolvedUrl: '加速后的链接',
-        connections: '连接数',
-        browse: '浏览',
-        testing: '测速中…',
-        test: '测速并选择镜像',
-        needUrl: '请输入链接',
-        testingMirrors: '正在测速各加速站…',
-        best: '最佳：{{name}} · {{ms}} ms',
-        allFailed: '所有加速站均不可用',
-        failed: '测速失败',
-        needTest: '请先完成测速',
-      },
-      about: {
-        iconAlt: 'GitQuickly 图标',
-        version: '版本 {{version}}',
-        tagline: '测出更快的 GitHub 镜像，再用分段下载把文件拉下来。',
-        author: '作者',
-        license: '许可证',
-        attribution:
-          '本应用包含开源项目 Motrix 的界面代码（Copyright 2018-present Dr_rOot，MIT License）。GitQuickly 使用其窗口、侧栏与列表组件，下载、测速与中转目录由本应用自行实现。GitQuickly 并非 Motrix 官方产品或插件。完整声明见仓库 NOTICE.md 与 motrix/LICENSE。',
-      },
-      menu: {
-        app: 'GitQuickly',
-        about: '关于 GitQuickly',
-        download: '下载',
-        newDownload: '新建下载…',
-        allDownloads: '全部下载',
-      },
+const zhCN = {
+  gitquickly: {
+    nav: { downloads: '下载', github: 'GitHub 加速', settings: '设置' },
+    github: {
+      title: 'GitHub 加速',
+      hint: '输入 GitHub 链接，检测各加速镜像延迟',
+      needUrl: '请输入链接',
+      testing: '测速中…',
+      test: '测速',
+      best: '最佳 {{name}} · {{ms}} ms',
+      allFailed: '全部失败',
+      failed: '测速失败',
+      useMirror: '用此镜像下载',
+      addRelay: '添加中转',
+      relayName: '名称',
+      relayUrl: '中转前缀',
+      relayHint: '例如 https://ghproxy.net/ 。先保存到本机，再打开 GitHub Issue 提交到公开 Pages 目录。',
+      relayAdded: '已添加中转 {{name}}',
+      relayNeed: '请填写名称和 https 中转链接',
     },
-    settings: {
-      cards: {
-        appearance: { desc: '主题、语言与侧栏颜色' },
-        downloads: { desc: '默认保存目录与连接数' },
-        about: { title: '关于 GitQuickly', desc: '版本、作者，以及界面来源于 Motrix' },
-      },
+    add: {
+      urls: '链接',
+      saveDir: '保存目录',
+      fileName: '文件名',
+      resolvedUrl: '加速后的链接',
+      connections: '连接数',
+      browse: '浏览',
+      testing: '测速中…',
+      test: '测速并选择镜像',
+      needUrl: '请输入链接',
+      testingMirrors: '正在测速各加速站…',
+      best: '最佳：{{name}} · {{ms}} ms',
+      allFailed: '所有加速站均不可用',
+      failed: '测速失败',
+      needTest: '请先完成测速',
+    },
+    about: {
+      iconAlt: 'GitQuickly 图标',
+      version: '版本 {{version}}',
+      tagline: '测出更快的 GitHub 镜像，再用分段下载把文件拉下来。',
+      author: '作者',
+      license: '许可证',
+      attribution:
+        '本应用包含开源项目 Motrix 的界面代码（Copyright 2018-present Dr_rOot，MIT License）。GitQuickly 使用其窗口、侧栏与列表组件，下载、测速与中转目录由本应用自行实现。GitQuickly 并非 Motrix 官方产品或插件。完整声明见仓库 NOTICE.md 与 motrix/LICENSE。',
+    },
+    menu: {
+      app: 'GitQuickly',
+      about: '关于 GitQuickly',
+      download: '下载',
+      newDownload: '新建下载…',
+      allDownloads: '全部下载',
     },
   },
-  'en-US': {
-    gitquickly: {
-      nav: { downloads: 'Downloads', github: 'GitHub accelerate', settings: 'Settings' },
-      github: {
-        title: 'GitHub accelerate',
-        hint: 'Paste a GitHub URL and compare mirror latency',
-        needUrl: 'Enter a URL',
-        testing: 'Testing…',
-        test: 'Test',
-        best: 'Best {{name}} · {{ms}} ms',
-        allFailed: 'All mirrors failed',
-        failed: 'Speed test failed',
-        useMirror: 'Download with this mirror',
-        addRelay: 'Add relay',
-        relayName: 'Name',
-        relayUrl: 'Relay prefix',
-        relayHint: 'Example: https://ghproxy.net/. Saved locally, then a GitHub Issue opens so it can land on the public Pages catalog.',
-        relayAdded: 'Added relay {{name}}',
-        relayNeed: 'Enter a name and an https relay URL',
-      },
-      add: {
-        urls: 'URL',
-        saveDir: 'Save folder',
-        fileName: 'File name',
-        resolvedUrl: 'Resolved URL',
-        connections: 'Connections',
-        browse: 'Browse',
-        testing: 'Testing…',
-        test: 'Test mirrors',
-        needUrl: 'Enter a URL',
-        testingMirrors: 'Testing mirrors…',
-        best: 'Best: {{name}} · {{ms}} ms',
-        allFailed: 'No mirror is available',
-        failed: 'Speed test failed',
-        needTest: 'Run a speed test first',
-      },
-      about: {
-        iconAlt: 'GitQuickly icon',
-        version: 'Version {{version}}',
-        tagline: 'Find a faster GitHub mirror, then download the file in segments.',
-        author: 'Author',
-        license: 'License',
-        attribution:
-          'This app includes UI code from the open-source project Motrix (Copyright 2018-present Dr_rOot, MIT License): window chrome, sidebar, and list components. Downloads, speed tests, and the relay catalog are implemented by GitQuickly. GitQuickly is not an official Motrix product or plugin. See NOTICE.md and motrix/LICENSE.',
-      },
-      menu: {
-        app: 'GitQuickly',
-        about: 'About GitQuickly',
-        download: 'Download',
-        newDownload: 'New download…',
-        allDownloads: 'All downloads',
-      },
-    },
-    settings: {
-      cards: {
-        appearance: { desc: 'Theme, language, and sidebar color' },
-        downloads: { desc: 'Default folder and connections' },
-        about: { title: 'About GitQuickly', desc: 'Version, author, and the Motrix interface credit' },
-      },
+  settings: {
+    cards: {
+      appearance: { title: '外观', desc: '主题、语言与侧栏颜色' },
+      downloads: { title: '下载', desc: '默认保存目录与连接数' },
+      about: { title: '关于 GitQuickly', desc: '版本、作者，以及界面来源于 Motrix' },
     },
   },
-} as const
-
-for (const [lng, bundle] of Object.entries(bundles)) {
-  i18n.addResourceBundle(lng, 'translation', bundle, true, true)
 }
+
+const enUS = {
+  gitquickly: {
+    nav: { downloads: 'Downloads', github: 'GitHub accelerate', settings: 'Settings' },
+    github: {
+      title: 'GitHub accelerate',
+      hint: 'Paste a GitHub URL and compare mirror latency',
+      needUrl: 'Enter a URL',
+      testing: 'Testing…',
+      test: 'Test',
+      best: 'Best {{name}} · {{ms}} ms',
+      allFailed: 'All mirrors failed',
+      failed: 'Speed test failed',
+      useMirror: 'Download with this mirror',
+      addRelay: 'Add relay',
+      relayName: 'Name',
+      relayUrl: 'Relay prefix',
+      relayHint:
+        'Example: https://ghproxy.net/. Saved locally, then a GitHub Issue opens so it can land on the public Pages catalog.',
+      relayAdded: 'Added relay {{name}}',
+      relayNeed: 'Enter a name and an https relay URL',
+    },
+    add: {
+      urls: 'URL',
+      saveDir: 'Save folder',
+      fileName: 'File name',
+      resolvedUrl: 'Resolved URL',
+      connections: 'Connections',
+      browse: 'Browse',
+      testing: 'Testing…',
+      test: 'Test mirrors',
+      needUrl: 'Enter a URL',
+      testingMirrors: 'Testing mirrors…',
+      best: 'Best: {{name}} · {{ms}} ms',
+      allFailed: 'No mirror is available',
+      failed: 'Speed test failed',
+      needTest: 'Run a speed test first',
+    },
+    about: {
+      iconAlt: 'GitQuickly icon',
+      version: 'Version {{version}}',
+      tagline: 'Find a faster GitHub mirror, then download the file in segments.',
+      author: 'Author',
+      license: 'License',
+      attribution:
+        'This app includes UI code from the open-source project Motrix (Copyright 2018-present Dr_rOot, MIT License): window chrome, sidebar, and list components. Downloads, speed tests, and the relay catalog are implemented by GitQuickly. GitQuickly is not an official Motrix product or plugin. See NOTICE.md and motrix/LICENSE.',
+    },
+    menu: {
+      app: 'GitQuickly',
+      about: 'About GitQuickly',
+      download: 'Download',
+      newDownload: 'New download…',
+      allDownloads: 'All downloads',
+    },
+  },
+  settings: {
+    cards: {
+      appearance: { title: 'Appearance', desc: 'Theme, language, and sidebar color' },
+      downloads: { title: 'Downloads', desc: 'Default folder and connections' },
+      about: { title: 'About GitQuickly', desc: 'Version, author, and the Motrix interface credit' },
+    },
+  },
+}
+
+function packFor(lng: string) {
+  const code = lng.toLowerCase()
+  if (code.startsWith('zh-tw') || code.startsWith('zh-hant')) return zhCN
+  if (code.startsWith('zh')) return zhCN
+  if (code.startsWith('en')) return enUS
+  return zhCN
+}
+
+export function applyGitQuicklyI18n(lng = i18n.language || 'zh-CN'): void {
+  const pack = packFor(lng)
+  i18n.addResourceBundle(lng, 'translation', pack, true, true)
+  if (lng !== 'zh-CN') i18n.addResourceBundle('zh-CN', 'translation', zhCN, true, true)
+  if (lng !== 'en-US') i18n.addResourceBundle('en-US', 'translation', enUS, true, true)
+}
+
+applyGitQuicklyI18n()
+i18n.on('languageChanged', (lng) => applyGitQuicklyI18n(lng))
+i18n.on('loaded', () => applyGitQuicklyI18n())
