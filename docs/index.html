@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitQuickly 中转目录</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --card: #fff;
+        --ink: #1a1a1a;
+        --muted: #667085;
+        --line: #e7e7ea;
+        --accent: #2563eb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 15px/1.5 system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      main { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+      h1 { font-size: 28px; margin: 0 0 8px; }
+      p { color: var(--muted); }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+      }
+      label { display: block; font-size: 13px; margin: 12px 0 6px; }
+      input, select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font: inherit;
+      }
+      button, .btn {
+        display: inline-block;
+        margin-top: 16px;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      li { margin: 8px 0; }
+      code { font-size: 13px; word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>GitQuickly 中转目录</h1>
+      <p>公开的 GitHub 加速前缀列表。提交后会打开 GitHub Issue，合并后出现在本页和客户端测速里。</p>
+      <div class="card">
+        <h2>提供中转链接</h2>
+        <label for="name">名称</label>
+        <input id="name" maxlength="40" placeholder="例如 GHProxy" />
+        <label for="prefix">中转前缀（https）</label>
+        <input id="prefix" placeholder="https://ghproxy.net/" />
+        <label for="format">拼接方式</label>
+        <select id="format">
+          <option value="{prefix}{url}">前缀 + 完整 URL</option>
+          <option value="{prefix}{path}">前缀 + 去掉协议的路径</option>
+        </select>
+        <button type="button" id="submit">提交到 GitHub</button>
+      </div>
+      <div class="card">
+        <h2>当前列表</h2>
+        <ul id="list"><li>加载中…</li></ul>
+      </div>
+    </main>
+    <script>
+      const REPO = 'sanhaikeji/GitQuickly'
+      fetch('./relays.json', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((data) => {
+          const relays = data.relays || []
+          const list = document.getElementById('list')
+          if (!relays.length) {
+            list.innerHTML = '<li>还没有社区中转，欢迎提交。</li>'
+            return
+          }
+          list.innerHTML = relays
+            .map((item) => `<li><strong>${item.name}</strong><br /><code>${item.urlPrefix}</code></li>`)
+            .join('')
+        })
+        .catch(() => {
+          document.getElementById('list').innerHTML = '<li>无法读取 relays.json</li>'
+        })
+
+      document.getElementById('submit').onclick = () => {
+        const name = document.getElementById('name').value.trim()
+        let urlPrefix = document.getElementById('prefix').value.trim()
+        const format = document.getElementById('format').value
+        if (name.length < 2 || !urlPrefix) {
+          alert('请填写名称和中转链接')
+          return
+        }
+        if (!urlPrefix.endsWith('/')) urlPrefix += '/'
+        try {
+          const parsed = new URL(urlPrefix)
+          if (parsed.protocol !== 'https:') throw new Error('https')
+        } catch {
+          alert('中转链接必须是 https URL')
+          return
+        }
+        const body = [
+          '### name',
+          name,
+          '',
+          '### urlPrefix',
+          urlPrefix,
+          '',
+          '### format',
+          format,
+        ].join('\n')
+        const href =
+          `https://github.com/${REPO}/issues/new?title=` +
+          encodeURIComponent(`[relay] ${name}`) +
+          '&body=' +
+          encodeURIComponent(body) +
+          '&labels=' +
+          encodeURIComponent('relay')
+        location.href = href
+      }
+    </script>
+  </body>
+</html>

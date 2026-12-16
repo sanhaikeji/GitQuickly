@@ -18,6 +18,12 @@ npm install
 npm run dev
 ```
 
+## 中转目录（GitHub Pages）
+
+公开目录：https://sanhaikeji.github.io/GitQuickly/
+
+GitHub Pages 是静态站，用户提交中转会打开带好内容的 Issue；`relay` 标签的 Issue 由 Action 写入 `docs/relays.json` 并重新部署。客户端测速合并：内置站 + 本机已保存 + Pages 上的 `relays.json`。
+
 ## WinUI
 
 ```powershell

@@ -13,6 +13,8 @@ const DEFAULTS: AppSettings = {
   uiShell: 'electron-motrix',
   language: 'zh-CN',
   theme: 'light',
+  relayCatalogUrl: 'https://sanhaikeji.github.io/GitQuickly',
+  customRelays: [],
 }
 
 function ensureDir(): void {

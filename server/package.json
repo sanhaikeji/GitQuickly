@@ -1,0 +1,10 @@
+{
+  "name": "gitquickly-relay-catalog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Cursor-hosted catalog for user-submitted GitHub relay prefixes",
+  "scripts": {
+    "start": "node index.mjs"
+  }
+}

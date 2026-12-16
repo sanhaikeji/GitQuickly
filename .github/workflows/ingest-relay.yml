@@ -1,0 +1,84 @@
+name: Ingest relay issue
+on:
+  issues:
+    types: [opened, edited, labeled]
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+jobs:
+  ingest:
+    if: contains(github.event.issue.labels.*.name, 'relay')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs')
+            const body = context.payload.issue.body || ''
+            const field = (name) => {
+              const match = body.match(new RegExp('###\\s*' + name + '\\s*\\n+([^\\n#]+)', 'i'))
+              return match ? match[1].trim() : ''
+            }
+            let name = field('name')
+            let urlPrefix = field('urlPrefix')
+            let format = field('format') || '{prefix}{url}'
+            if (!name || !urlPrefix) {
+              core.setFailed('Issue is missing name or urlPrefix')
+              return
+            }
+            if (!urlPrefix.endsWith('/')) urlPrefix += '/'
+            let parsed
+            try { parsed = new URL(urlPrefix) } catch { core.setFailed('Invalid URL'); return }
+            if (parsed.protocol !== 'https:') { core.setFailed('Must be https'); return }
+            if (format !== '{prefix}{url}' && format !== '{prefix}{path}') format = '{prefix}{url}'
+            const path = 'docs/relays.json'
+            const data = JSON.parse(fs.readFileSync(path, 'utf8'))
+            data.relays = Array.isArray(data.relays) ? data.relays : []
+            if (data.relays.some((item) => item.urlPrefix.replace(/\/+$/, '') === urlPrefix.replace(/\/+$/, ''))) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: '这条中转已经在目录里。',
+              })
+              return
+            }
+            data.relays.push({
+              id: `${parsed.host}-${Date.now().toString(36)}`,
+              name,
+              urlPrefix,
+              format,
+              enabled: true,
+              source: 'community',
+              issue: context.issue.number,
+              createdAt: new Date().toISOString(),
+            })
+            data.updatedAt = new Date().toISOString()
+            fs.writeFileSync(path, JSON.stringify(data, null, 2) + '\n')
+            core.info(`Added ${name} ${urlPrefix}`)
+      - name: Commit catalog
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/relays.json
+          git diff --staged --quiet && echo 'no catalog change' && exit 0
+          git commit -m "Add community relay from #${{ github.event.issue.number }}"
+          git push
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '已写入 [中转目录](https://sanhaikeji.github.io/GitQuickly/)。Pages 部署完成后会出现在列表里。',
+            })
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed',
+            })

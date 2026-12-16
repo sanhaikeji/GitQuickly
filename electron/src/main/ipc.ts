@@ -1,7 +1,7 @@
 import { dialog, ipcMain, shell } from 'electron'
 import type { AppSettings } from '../shared/types'
 import { downloadManager } from './services/downloadManager'
-import { getBuiltInStations } from './services/mirror'
+import { addRelay, communityIssueUrl, listAllStations, removeRelay } from './services/mirror'
 import { loadSettings, saveSettings } from './services/settings'
 import { testAll } from './services/speedTest'
 
@@ -9,8 +9,19 @@ export function registerIpc(): void {
   ipcMain.handle('settings:get', () => loadSettings())
   ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => saveSettings(patch))
 
-  ipcMain.handle('mirrors:list', () => getBuiltInStations())
-  ipcMain.handle('mirrors:test', (_e, url: string) => testAll(getBuiltInStations(), url))
+  ipcMain.handle('mirrors:list', () => listAllStations())
+  ipcMain.handle('mirrors:test', async (_e, url: string) => testAll(await listAllStations(), url))
+  ipcMain.handle(
+    'mirrors:add',
+    async (_e, payload: { name: string; urlPrefix: string; format?: string; share?: boolean }) => {
+      const station = await addRelay(payload)
+      if (payload.share !== false) {
+        await shell.openExternal(communityIssueUrl(station))
+      }
+      return station
+    },
+  )
+  ipcMain.handle('mirrors:remove', (_e, urlPrefix: string) => removeRelay(urlPrefix))
 
   ipcMain.handle('tasks:list', () => downloadManager.snapshot())
   ipcMain.on('tasks:subscribe', (event) => {

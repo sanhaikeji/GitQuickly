@@ -9,6 +9,9 @@ const gitQuickly = {
 
   listMirrors: () => ipcRenderer.invoke('mirrors:list'),
   testMirrors: (url: string): Promise<SpeedTestResult[]> => ipcRenderer.invoke('mirrors:test', url),
+  addMirror: (payload: { name: string; urlPrefix: string; format?: string; share?: boolean }) =>
+    ipcRenderer.invoke('mirrors:add', payload),
+  removeMirror: (urlPrefix: string) => ipcRenderer.invoke('mirrors:remove', urlPrefix),
 
   listTasks: (): Promise<DownloadTask[]> => ipcRenderer.invoke('tasks:list'),
   subscribeTasks: (cb: (tasks: DownloadTask[]) => void) => {

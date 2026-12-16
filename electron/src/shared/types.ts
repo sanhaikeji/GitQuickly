@@ -11,6 +11,8 @@ export interface MirrorStation {
   urlPrefix: string
   format: string
   enabled: boolean
+  source?: 'builtin' | 'local' | 'community'
+  id?: string
 }
 
 export interface SpeedTestResult {
@@ -60,4 +62,7 @@ export interface AppSettings {
   uiShell: 'classic-winui' | 'electron-motrix'
   language: string
   theme: 'light' | 'dark' | 'system'
+  /** GitHub Pages 中转目录，默认 https://sanhaikeji.github.io/GitQuickly */
+  relayCatalogUrl: string
+  customRelays: MirrorStation[]
 }
