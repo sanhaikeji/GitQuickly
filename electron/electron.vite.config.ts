@@ -49,6 +49,14 @@ function motrixEsmId(source: string): string | null {
   if (source === '@tanstack/react-virtual') {
     return resolve(__dirname, 'node_modules/@tanstack/react-virtual/dist/esm/index.js')
   }
+  // 只允许单份 ESM 实例：目录别名/require 条件会落到 CJS，导致 react-i18next 的
+  // 默认实例在 motrix 与 GitQuickly 组件之间分裂（useTranslation 拿不到 i18n → 显示原始 key）
+  if (source === 'react-i18next') {
+    return resolve(__dirname, 'node_modules/react-i18next/dist/es/index.js')
+  }
+  if (source === 'i18next') {
+    return resolve(__dirname, 'node_modules/i18next/dist/esm/i18next.js')
+  }
   return null
 }
 
@@ -211,8 +219,8 @@ export default defineConfig({
         { find: '@base-ui/react', replacement: resolve(__dirname, 'node_modules/@base-ui/react') },
         { find: /^@base-ui\/(.*)$/, replacement: `${resolve(__dirname, 'node_modules/@base-ui')}/$1` },
         { find: 'lucide-react', replacement: resolve(__dirname, 'node_modules/lucide-react') },
-        { find: 'i18next', replacement: resolve(__dirname, 'node_modules/i18next') },
-        { find: 'react-i18next', replacement: resolve(__dirname, 'node_modules/react-i18next') },
+        { find: /^i18next$/, replacement: resolve(__dirname, 'node_modules/i18next/dist/esm/i18next.js') },
+        { find: /^react-i18next$/, replacement: resolve(__dirname, 'node_modules/react-i18next/dist/es/index.js') },
         { find: 'zod', replacement: resolve(__dirname, 'node_modules/zod') },
         { find: 'clsx', replacement: resolve(__dirname, 'node_modules/clsx/dist/clsx.mjs') },
         {
