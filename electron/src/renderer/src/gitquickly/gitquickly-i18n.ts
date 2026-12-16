@@ -44,7 +44,7 @@ const bundles = {
         author: '作者',
         license: '许可证',
         attribution:
-          '界面来源于开源项目 Motrix（MIT License）。GitQuickly 使用其窗口、侧栏与列表样式，下载与测速由本应用自行实现。',
+          '本应用包含开源项目 Motrix 的界面代码（Copyright 2018-present Dr_rOot，MIT License）。GitQuickly 使用其窗口、侧栏与列表组件，下载、测速与中转目录由本应用自行实现。GitQuickly 并非 Motrix 官方产品或插件。完整声明见仓库 NOTICE.md 与 motrix/LICENSE。',
       },
       menu: {
         app: 'GitQuickly',
@@ -105,7 +105,7 @@ const bundles = {
         author: 'Author',
         license: 'License',
         attribution:
-          'The interface comes from the open-source project Motrix (MIT License). GitQuickly reuses its window, sidebar, and list styling. Downloads and mirror tests are implemented by this app.',
+          'This app includes UI code from the open-source project Motrix (Copyright 2018-present Dr_rOot, MIT License): window chrome, sidebar, and list components. Downloads, speed tests, and the relay catalog are implemented by GitQuickly. GitQuickly is not an official Motrix product or plugin. See NOTICE.md and motrix/LICENSE.',
       },
       menu: {
         app: 'GitQuickly',

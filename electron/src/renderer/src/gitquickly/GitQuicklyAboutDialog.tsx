@@ -43,7 +43,7 @@ export function GitQuicklyAboutDialog({ open, onClose, labelKey, descKey }: Sett
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-muted-foreground">{t('gitquickly.about.license')}</dt>
-            <dd>MIT</dd>
+            <dd>MIT（含 Motrix MIT 代码）</dd>
           </div>
         </dl>
         <DialogFooter className="border-t border-border px-6 py-3">

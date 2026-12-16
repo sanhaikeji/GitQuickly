@@ -1,6 +1,8 @@
 # GitQuickly
 
-GitHub 镜像测速 + 多线程 HTTP 下载。**主产品**是用 **Motrix 的界面结构** 重做的 Electron 版（`electron/`），不是 Motrix 插件，也不会去跑 aria2 全套引擎。
+GitHub 镜像测速 + 多线程 HTTP 下载。**主产品**是 Electron 版（`electron/`）：界面大量复用开源项目 **[Motrix](https://motrix.app)**（MIT，Copyright 2018-present Dr_rOot）的窗口/侧栏/列表代码；下载与测速由 GitQuickly 自己实现。**不是 Motrix 官方产品或插件**，也不跑 aria2 全套引擎。
+
+法律声明见 [NOTICE.md](NOTICE.md)、[LICENSE](LICENSE) 与 vendored 的 [`motrix/LICENSE`](motrix/LICENSE)。`motrix/` 里部分图标/素材 **不属于 MIT**，见 [`motrix/THIRD_PARTY_NOTICES.md`](motrix/THIRD_PARTY_NOTICES.md)。
 
 | 版本 | 目录 | 说明 |
 |------|------|------|
