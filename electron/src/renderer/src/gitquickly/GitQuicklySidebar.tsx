@@ -1,4 +1,4 @@
-import type React from 'react'
+﻿import type React from 'react'
 import { DownloadLibraryIcon, SettingsIcon } from '@renderer/components/icons'
 import { GithubAccelIcon } from '../shims/github-accel-icon'
 import {
@@ -17,12 +17,17 @@ import { useTranslation } from 'react-i18next'
 import { GitQuicklyLogo } from './GitQuicklyLogo'
 
 const NAV = [
-  { to: '/downloads/all', icon: DownloadLibraryIcon, labelKey: 'gitquickly.nav.downloads', end: false },
-  { to: '/github', icon: GithubAccelIcon, labelKey: 'gitquickly.nav.github' },
+  { to: '/downloads/all', icon: DownloadLibraryIcon, labelKey: 'gitquickly.nav.downloads', fallback: '下载', end: false },
+  { to: '/github', icon: GithubAccelIcon, labelKey: 'gitquickly.nav.github', fallback: 'GitHub 加速' },
 ] as const
 
 export function GitQuicklySidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { t } = useTranslation()
+  const label = (key: string, fallback: string) => {
+    const value = t(key, { defaultValue: fallback })
+    return value === key || value.includes('.title') ? fallback : value
+  }
+
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader className="h-12 justify-center px-3">
@@ -43,9 +48,9 @@ export function GitQuicklySidebar(props: React.ComponentProps<typeof Sidebar>) {
                   <SidebarMenuItem key={item.to}>
                     <NavLink to={item.to} end={'end' in item ? item.end : undefined}>
                       {({ isActive }) => (
-                        <SidebarMenuButton render={<span />} isActive={isActive} tooltip={t(item.labelKey)}>
+                        <SidebarMenuButton render={<span />} isActive={isActive} tooltip={label(item.labelKey, item.fallback)}>
                           <Icon />
-                          <span className="select-none">{t(item.labelKey)}</span>
+                          <span className="select-none">{label(item.labelKey, item.fallback)}</span>
                         </SidebarMenuButton>
                       )}
                     </NavLink>
@@ -61,9 +66,9 @@ export function GitQuicklySidebar(props: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <NavLink to="/settings">
               {({ isActive }) => (
-                <SidebarMenuButton render={<span />} isActive={isActive} tooltip={t('gitquickly.nav.settings')}>
+                <SidebarMenuButton render={<span />} isActive={isActive} tooltip={label('gitquickly.nav.settings', '设置')}>
                   <SettingsIcon />
-                  <span className="select-none">{t('gitquickly.nav.settings')}</span>
+                  <span className="select-none">{label('gitquickly.nav.settings', '设置')}</span>
                 </SidebarMenuButton>
               )}
             </NavLink>
