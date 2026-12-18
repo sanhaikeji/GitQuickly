@@ -66,5 +66,7 @@ export interface AppSettings {
   relayCatalogUrl: string
   /** 镜像测速最大并发（全部站点同时测，完成一条推送一条） */
   mirrorTestConcurrency: number
+  /** 规范化 urlPrefix，软禁用内置/社区镜像 */
+  disabledPrefixes: string[]
   customRelays: MirrorStation[]
 }

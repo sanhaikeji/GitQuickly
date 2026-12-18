@@ -1,3 +1,5 @@
+const AGENT_DEBUG = import.meta.env.DEV
+
 export function agentLog(
   location: string,
   message: string,
@@ -5,7 +7,7 @@ export function agentLog(
   hypothesisId: string,
   runId = 'pre-fix',
 ): void {
-  // #region agent log
+  if (!AGENT_DEBUG) return
   fetch('http://127.0.0.1:7724/ingest/e1aceedf-3336-4d1d-a31d-581fcc2968ef', {
     method: 'POST',
     headers: {
@@ -22,5 +24,4 @@ export function agentLog(
       runId,
     }),
   }).catch(() => {})
-  // #endregion
 }

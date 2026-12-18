@@ -1,6 +1,8 @@
 import { app, BrowserWindow } from 'electron'
-import { appendFileSync, existsSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+
+const AGENT_DEBUG = !app.isPackaged && process.env.GITQUICKLY_AGENT_DEBUG === '1'
 
 function agentLogMain(
   location: string,
@@ -8,25 +10,8 @@ function agentLogMain(
   data: Record<string, unknown>,
   hypothesisId: string,
 ): void {
-  // #region agent log
-  try {
-    const line = JSON.stringify({
-      sessionId: 'c1afc8',
-      location,
-      message,
-      data,
-      timestamp: Date.now(),
-      hypothesisId,
-      runId: 'pre-fix',
-    })
-    appendFileSync(
-      'C:\\Users\\zoe31\\OneDrive\\文档\\trae_projects\\GitQuickly\\.cursor\\debug-c1afc8.log',
-      `${line}\n`,
-    )
-  } catch {
-    /* ignore */
-  }
-  // #endregion
+  if (!AGENT_DEBUG) return
+  console.debug('[GitQuickly agent]', location, message, data, hypothesisId)
 }
 import { registerIpc } from './ipc'
 import { registerMotrixBridge } from './motrix-bridge'

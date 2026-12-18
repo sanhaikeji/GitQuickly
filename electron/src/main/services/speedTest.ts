@@ -23,6 +23,7 @@ export async function testAll(
   stations: MirrorStation[],
   originalUrl: string,
   onResult?: (result: SpeedTestResult) => void,
+  signal?: AbortSignal,
 ): Promise<SpeedTestResult[]> {
   const enabled = stations.filter((s) => s.enabled)
   const settings = loadSettings()
@@ -36,10 +37,12 @@ export async function testAll(
 
   async function worker(): Promise<void> {
     for (;;) {
+      if (signal?.aborted) return
       const index = nextIndex
       nextIndex += 1
       if (index >= enabled.length) return
-      const result = await testSingle(enabled[index], originalUrl)
+      const result = await testSingle(enabled[index], originalUrl, signal)
+      if (signal?.aborted) return
       results.push(result)
       onResult?.(result)
     }
@@ -49,26 +52,37 @@ export async function testAll(
   return sortSpeedTestResults(results)
 }
 
-export async function testSingle(station: MirrorStation, originalUrl: string): Promise<SpeedTestResult> {
+export async function testSingle(
+  station: MirrorStation,
+  originalUrl: string,
+  parentSignal?: AbortSignal,
+): Promise<SpeedTestResult> {
   const resolvedUrl = buildMirrorUrl(station, originalUrl)
   const start = performance.now()
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const onParentAbort = (): void => controller.abort()
+  parentSignal?.addEventListener('abort', onParentAbort)
   try {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
     const response = await undiciFetch(resolvedUrl, {
       method: 'HEAD',
       signal: controller.signal,
       headers: { 'User-Agent': 'GitQuickly-Electron/1.0' },
       dispatcher: speedTestAgent,
     })
-    clearTimeout(timer)
     const latencyMs = performance.now() - start
     if (response.ok) {
       return { station, resolvedUrl, latencyMs, success: true, error: '' }
     }
     return { station, resolvedUrl, latencyMs: 0, success: false, error: `HTTP ${response.status}` }
   } catch (e) {
+    if (parentSignal?.aborted) {
+      return { station, resolvedUrl, latencyMs: 0, success: false, error: '已取消' }
+    }
     const message = e instanceof Error && e.name === 'AbortError' ? '超时' : e instanceof Error ? e.message : String(e)
     return { station, resolvedUrl, latencyMs: 0, success: false, error: message }
+  } finally {
+    clearTimeout(timer)
+    parentSignal?.removeEventListener('abort', onParentAbort)
   }
 }

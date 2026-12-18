@@ -23,6 +23,7 @@ const EMPTY_SETTINGS: AppSettings = {
   theme: 'light',
   relayCatalogUrl: 'https://sanhaikeji.github.io/GitQuickly',
   mirrorTestConcurrency: 128,
+  disabledPrefixes: [],
   customRelays: [],
 }
 

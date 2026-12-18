@@ -1,21 +1,51 @@
 import { dialog, ipcMain, shell } from 'electron'
 import type { AppSettings } from '../shared/types'
 import { downloadManager } from './services/downloadManager'
-import { addRelay, communityIssueUrl, listAllStations, removeRelay } from './services/mirror'
+import {
+  addRelay,
+  communityIssueUrl,
+  listAllStations,
+  mirrorPoolStats,
+  refreshRelayCatalog,
+  removeRelay,
+  setMirrorPrefixEnabled,
+} from './services/mirror'
 import { loadSettings, saveSettings } from './services/settings'
 import { testAll } from './services/speedTest'
+
+let activeMirrorTest: AbortController | null = null
 
 export function registerIpc(): void {
   ipcMain.handle('settings:get', () => loadSettings())
   ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => saveSettings(patch))
 
   ipcMain.handle('mirrors:list', () => listAllStations())
+  ipcMain.handle('mirrors:stats', async () => mirrorPoolStats(await listAllStations()))
+  ipcMain.handle('mirrors:refreshCatalog', async () => {
+    const stations = await refreshRelayCatalog()
+    return { stations, stats: mirrorPoolStats(stations) }
+  })
   ipcMain.handle('mirrors:test', async (event, url: string) => {
-    const stations = await listAllStations()
+    activeMirrorTest?.abort()
+    const controller = new AbortController()
+    activeMirrorTest = controller
+  const stations = await listAllStations()
     const wc = event.sender
-    return testAll(stations, url, (result) => {
-      if (!wc.isDestroyed()) wc.send('mirrors:testProgress', result)
-    })
+    try {
+      return await testAll(
+        stations,
+        url,
+        (result) => {
+          if (!wc.isDestroyed()) wc.send('mirrors:testProgress', result)
+        },
+        controller.signal,
+      )
+    } finally {
+      if (activeMirrorTest === controller) activeMirrorTest = null
+    }
+  })
+  ipcMain.handle('mirrors:testCancel', () => {
+    activeMirrorTest?.abort()
   })
   ipcMain.handle(
     'mirrors:add',
@@ -28,6 +58,10 @@ export function registerIpc(): void {
     },
   )
   ipcMain.handle('mirrors:remove', (_e, urlPrefix: string) => removeRelay(urlPrefix))
+  ipcMain.handle('mirrors:setEnabled', (_e, urlPrefix: string, enabled: boolean) => {
+    setMirrorPrefixEnabled(urlPrefix, enabled)
+    return listAllStations()
+  })
 
   ipcMain.handle('tasks:list', () => downloadManager.snapshot())
   ipcMain.on('tasks:subscribe', (event) => {

@@ -35,6 +35,32 @@ function normalizePrefix(urlPrefix: string): string {
   return trimmed.endsWith('/') ? trimmed : `${trimmed}/`
 }
 
+export function mirrorPrefixKey(urlPrefix: string): string {
+  return normalizePrefix(urlPrefix).replace(/\/+$/, '').toLowerCase()
+}
+
+function applyDisabledPrefixes(stations: MirrorStation[]): MirrorStation[] {
+  const disabled = new Set((loadSettings().disabledPrefixes ?? []).map((prefix) => mirrorPrefixKey(prefix)))
+  return stations.map((station) => ({
+    ...station,
+    enabled: station.enabled !== false && !disabled.has(mirrorPrefixKey(station.urlPrefix)),
+  }))
+}
+
+export function setMirrorPrefixEnabled(urlPrefix: string, enabled: boolean): MirrorStation[] {
+  const settings = loadSettings()
+  const key = mirrorPrefixKey(urlPrefix)
+  let disabled = [...(settings.disabledPrefixes ?? [])]
+  const keys = new Set(disabled.map((prefix) => mirrorPrefixKey(prefix)))
+  if (!enabled) {
+    if (!keys.has(key)) disabled.push(normalizePrefix(urlPrefix))
+  } else {
+    disabled = disabled.filter((prefix) => mirrorPrefixKey(prefix) !== key)
+  }
+  saveSettings({ disabledPrefixes: disabled })
+  return disabled
+}
+
 export function validateRelayInput(input: { name?: string; urlPrefix?: string; format?: string }): MirrorStation {
   const name = String(input.name ?? '').trim()
   const urlPrefix = normalizePrefix(String(input.urlPrefix ?? ''))
@@ -85,35 +111,59 @@ export function communityIssueUrl(station: MirrorStation): string {
   )
 }
 
-async function fetchCatalog(catalogUrl: string): Promise<MirrorStation[]> {
+type CatalogCache = { url: string; stations: MirrorStation[] }
+
+let catalogCache: CatalogCache | null = null
+
+async function fetchCatalog(catalogUrl: string, force = false): Promise<MirrorStation[]> {
   if (!catalogUrl?.trim()) return []
-  const base = catalogUrl.replace(/\/+$/, '')
+  const normalizedUrl = catalogUrl.trim().replace(/\/+$/, '')
+  if (!force && catalogCache?.url === normalizedUrl) {
+    return catalogCache.stations.map((station) => ({ ...station }))
+  }
+  const base = normalizedUrl
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 4000)
   try {
     let response = await fetch(`${base}/relays.json`, { signal: controller.signal })
     if (!response.ok) response = await fetch(`${base}/relays`, { signal: controller.signal })
-    if (!response.ok) return []
+    if (!response.ok) {
+      return catalogCache?.url === normalizedUrl ? catalogCache.stations.map((station) => ({ ...station })) : []
+    }
     const body = (await response.json()) as { relays?: MirrorStation[] }
-    return (body.relays ?? []).map((item) => ({
+    const stations = (body.relays ?? []).map((item) => ({
       name: item.name,
       urlPrefix: normalizePrefix(item.urlPrefix),
       format: item.format === '{prefix}{path}' ? '{prefix}{path}' : '{prefix}{url}',
       enabled: item.enabled !== false,
-      source: 'community',
+      source: 'community' as const,
       id: item.id,
     }))
+    catalogCache = { url: normalizedUrl, stations }
+    return stations.map((station) => ({ ...station }))
   } catch {
-    return []
+    return catalogCache?.url === normalizedUrl ? catalogCache.stations.map((station) => ({ ...station })) : []
   } finally {
     clearTimeout(timer)
   }
 }
 
-export async function listAllStations(): Promise<MirrorStation[]> {
+export function mirrorPoolStats(stations: MirrorStation[]): { total: number; enabled: number; community: number } {
+  return {
+    total: stations.length,
+    enabled: stations.filter((station) => station.enabled).length,
+    community: stations.filter((station) => station.source === 'community').length,
+  }
+}
+
+export async function listAllStations(options?: { refreshCatalog?: boolean }): Promise<MirrorStation[]> {
   const settings = loadSettings()
-  const catalog = await fetchCatalog(settings.relayCatalogUrl)
-  return mergeStations(getBuiltInStations(), settings.customRelays ?? [], catalog)
+  const catalog = await fetchCatalog(settings.relayCatalogUrl, options?.refreshCatalog === true)
+  return applyDisabledPrefixes(mergeStations(getBuiltInStations(), settings.customRelays ?? [], catalog))
+}
+
+export async function refreshRelayCatalog(): Promise<MirrorStation[]> {
+  return listAllStations({ refreshCatalog: true })
 }
 
 export async function addRelay(input: { name: string; urlPrefix: string; format?: string; share?: boolean }): Promise<MirrorStation> {

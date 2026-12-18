@@ -8,6 +8,13 @@ const gitQuickly = {
   setSettings: (patch: Partial<AppSettings>): Promise<AppSettings> => ipcRenderer.invoke('settings:set', patch),
 
   listMirrors: () => ipcRenderer.invoke('mirrors:list'),
+  mirrorStats: () => ipcRenderer.invoke('mirrors:stats') as Promise<{ total: number; enabled: number; community: number }>,
+  refreshRelayCatalog: () =>
+    ipcRenderer.invoke('mirrors:refreshCatalog') as Promise<{
+      stations: import('../shared/types').MirrorStation[]
+      stats: { total: number; enabled: number; community: number }
+    }>,
+  cancelMirrorTest: () => ipcRenderer.invoke('mirrors:testCancel'),
   testMirrors: (url: string, onProgress?: (result: SpeedTestResult) => void): Promise<SpeedTestResult[]> => {
     const handler = (_: unknown, result: SpeedTestResult) => onProgress?.(result)
     if (onProgress) ipcRenderer.on('mirrors:testProgress', handler)
@@ -18,6 +25,8 @@ const gitQuickly = {
   addMirror: (payload: { name: string; urlPrefix: string; format?: string; share?: boolean }) =>
     ipcRenderer.invoke('mirrors:add', payload),
   removeMirror: (urlPrefix: string) => ipcRenderer.invoke('mirrors:remove', urlPrefix),
+  setMirrorEnabled: (urlPrefix: string, enabled: boolean) =>
+    ipcRenderer.invoke('mirrors:setEnabled', urlPrefix, enabled) as Promise<import('../shared/types').MirrorStation[]>,
 
   listTasks: (): Promise<DownloadTask[]> => ipcRenderer.invoke('tasks:list'),
   subscribeTasks: (cb: (tasks: DownloadTask[]) => void) => {
@@ -62,21 +71,5 @@ const motrix = {
 
 contextBridge.exposeInMainWorld('gitQuickly', gitQuickly)
 contextBridge.exposeInMainWorld('motrix', motrix)
-
-// #region agent log
-fetch('http://127.0.0.1:7724/ingest/e1aceedf-3336-4d1d-a31d-581fcc2968ef', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'c1afc8' },
-  body: JSON.stringify({
-    sessionId: 'c1afc8',
-    location: 'preload/index.ts',
-    message: 'preload exposed gitQuickly and motrix',
-    data: { platform: process.platform },
-    timestamp: Date.now(),
-    hypothesisId: 'B',
-    runId: 'pre-fix',
-  }),
-}).catch(() => {})
-// #endregion
 
 export type GitQuicklyApi = typeof gitQuickly
