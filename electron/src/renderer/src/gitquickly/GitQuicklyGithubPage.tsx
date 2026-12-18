@@ -2,7 +2,6 @@ import { FooterActions } from '@renderer/components/add-task/footer-actions'
 import { taskFormFooter } from '@renderer/components/task-form-layout'
 import { PanelShell } from '@renderer/components/desktop-kit/panel/panel-shell'
 import { Button } from '@renderer/components/ui/button'
-import { Input } from '@renderer/components/ui/input'
 import {
   InputGroup,
   InputGroupAddon,
@@ -61,9 +60,6 @@ export function GitQuicklyGithubPage() {
   const [loading, setLoading] = useState(false)
   const [testProgress, setTestProgress] = useState({ done: 0, total: 0 })
   const [showFailed, setShowFailed] = useState(false)
-  const [relayName, setRelayName] = useState('')
-  const [relayUrl, setRelayUrl] = useState('')
-  const [sharing, setSharing] = useState(false)
   const [pool, setPool] = useState({ enabled: 0, total: 0, community: 0 })
   const [refreshingCatalog, setRefreshingCatalog] = useState(false)
 
@@ -142,27 +138,6 @@ export function GitQuicklyGithubPage() {
     }
   }
 
-  const addRelay = async () => {
-    const name = relayName.trim()
-    const urlPrefix = relayUrl.trim()
-    if (!name || !urlPrefix) {
-      setStatus(t('gitquickly.github.relayNeed'))
-      return
-    }
-    setSharing(true)
-    try {
-      await window.gitQuickly.addMirror({ name, urlPrefix, share: true })
-      await loadPoolStats()
-      setStatus(t('gitquickly.github.relayAdded', { name }))
-      setRelayName('')
-      setRelayUrl('')
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : t('gitquickly.github.failed'))
-    } finally {
-      setSharing(false)
-    }
-  }
-
   const copyBest = async () => {
     if (!picked?.resolvedUrl) return
     try {
@@ -238,7 +213,11 @@ export function GitQuicklyGithubPage() {
         <ScrollAreaViewport>
           <ScrollAreaContent className="mx-auto flex max-w-3xl flex-col gap-4 py-4">
             {tab === 'mirrors' ? (
-              <GitQuicklyGithubMirrorsTab onPoolChange={() => void loadPoolStats()} />
+              <GitQuicklyGithubMirrorsTab
+                onPoolChange={() => {
+                  void loadPoolStats()
+                }}
+              />
             ) : (
               <>
                 <p className="text-sm text-muted-foreground">{status}</p>
@@ -286,24 +265,6 @@ export function GitQuicklyGithubPage() {
                       {t('gitquickly.github.exportResults')}
                     </Button>
                   )}
-                </div>
-                <div className="space-y-2 rounded-lg border border-border bg-card p-3">
-                  <p className="text-sm font-medium">{t('gitquickly.github.addRelay')}</p>
-                  <p className="text-xs text-muted-foreground">{t('gitquickly.github.relayHint')}</p>
-                  <Input
-                    value={relayName}
-                    onChange={(event) => setRelayName(event.target.value)}
-                    placeholder={t('gitquickly.github.relayName')}
-                  />
-                  <Input
-                    value={relayUrl}
-                    onChange={(event) => setRelayUrl(event.target.value)}
-                    placeholder="https://example.com/"
-                    className="font-mono text-sm"
-                  />
-                  <Button variant="outline" size="sm" disabled={sharing} onClick={() => void addRelay()}>
-                    {t('gitquickly.github.addRelay')}
-                  </Button>
                 </div>
                 {successRows.length > 0 && (
                   <div className="overflow-hidden rounded-lg border border-border bg-card">

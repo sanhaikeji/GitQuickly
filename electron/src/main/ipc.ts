@@ -62,6 +62,9 @@ export function registerIpc(): void {
     setMirrorPrefixEnabled(urlPrefix, enabled)
     return listAllStations()
   })
+  ipcMain.handle('mirrors:openCommunityIssue', (_e, station: import('../shared/types').MirrorStation) => {
+    return shell.openExternal(communityIssueUrl(station))
+  })
 
   ipcMain.handle('tasks:list', () => downloadManager.snapshot())
   ipcMain.on('tasks:subscribe', (event) => {

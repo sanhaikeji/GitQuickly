@@ -27,6 +27,8 @@ const gitQuickly = {
   removeMirror: (urlPrefix: string) => ipcRenderer.invoke('mirrors:remove', urlPrefix),
   setMirrorEnabled: (urlPrefix: string, enabled: boolean) =>
     ipcRenderer.invoke('mirrors:setEnabled', urlPrefix, enabled) as Promise<import('../shared/types').MirrorStation[]>,
+  openMirrorCommunityIssue: (station: import('../shared/types').MirrorStation) =>
+    ipcRenderer.invoke('mirrors:openCommunityIssue', station),
 
   listTasks: (): Promise<DownloadTask[]> => ipcRenderer.invoke('tasks:list'),
   subscribeTasks: (cb: (tasks: DownloadTask[]) => void) => {

@@ -43,6 +43,9 @@ const zhCN = {
       mirrorFilterLocal: '自定义',
       mirrorEmpty: '没有匹配的镜像',
       mirrorSource: { builtin: '内置', community: '社区', local: '自定义' },
+      mirrorFooterCount: '已启用 {{enabled}} / 共 {{total}}',
+      shareRelay: '分享',
+      removeRelay: '删除',
     },
     add: {
       urls: '链接',
@@ -135,6 +138,9 @@ const enUS = {
       mirrorFilterLocal: 'Custom',
       mirrorEmpty: 'No matching relays',
       mirrorSource: { builtin: 'Built-in', community: 'Community', local: 'Custom' },
+      mirrorFooterCount: '{{enabled}} enabled / {{total}} total',
+      shareRelay: 'Share',
+      removeRelay: 'Remove',
     },
     add: {
       urls: 'URL',
