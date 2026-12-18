@@ -84,6 +84,9 @@ export function GitQuicklyTaskInspector({
                 })()}
               />
               <Row label={t('panel.downloads.column.connections')} value={String(task.connections)} />
+              {task.comment ? (
+                <Row label={t('gitquickly.downloads.mirror')} value={task.comment} />
+              ) : null}
             </div>
             <div className="flex flex-col gap-1 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">{t('gitquickly.add.urls')}</span>

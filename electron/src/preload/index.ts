@@ -29,6 +29,8 @@ const gitQuickly = {
     ipcRenderer.invoke('mirrors:setEnabled', urlPrefix, enabled) as Promise<import('../shared/types').MirrorStation[]>,
   openMirrorCommunityIssue: (station: import('../shared/types').MirrorStation) =>
     ipcRenderer.invoke('mirrors:openCommunityIssue', station),
+  enableGhProxyFamily: () =>
+    ipcRenderer.invoke('mirrors:enableGhProxyFamily') as Promise<import('../shared/types').MirrorStation[]>,
 
   listTasks: (): Promise<DownloadTask[]> => ipcRenderer.invoke('tasks:list'),
   subscribeTasks: (cb: (tasks: DownloadTask[]) => void) => {
@@ -43,6 +45,7 @@ const gitQuickly = {
     fileName: string
     saveFolder: string
     threadCount: number
+    mirrorName?: string
   }) => ipcRenderer.invoke('tasks:create', payload),
   pauseTask: (id: string) => ipcRenderer.invoke('tasks:pause', id),
   resumeTask: (id: string) => ipcRenderer.invoke('tasks:resume', id),

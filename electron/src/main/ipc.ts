@@ -4,6 +4,7 @@ import { downloadManager } from './services/downloadManager'
 import {
   addRelay,
   communityIssueUrl,
+  enableGhProxyFamily,
   listAllStations,
   mirrorPoolStats,
   refreshRelayCatalog,
@@ -62,6 +63,7 @@ export function registerIpc(): void {
     setMirrorPrefixEnabled(urlPrefix, enabled)
     return listAllStations()
   })
+  ipcMain.handle('mirrors:enableGhProxyFamily', async () => enableGhProxyFamily())
   ipcMain.handle('mirrors:openCommunityIssue', (_e, station: import('../shared/types').MirrorStation) => {
     return shell.openExternal(communityIssueUrl(station))
   })
@@ -77,13 +79,24 @@ export function registerIpc(): void {
 
   ipcMain.handle(
     'tasks:create',
-    (_e, payload: { originalUrl: string; resolvedUrl: string; fileName: string; saveFolder: string; threadCount: number }) => {
+    (
+      _e,
+      payload: {
+        originalUrl: string
+        resolvedUrl: string
+        fileName: string
+        saveFolder: string
+        threadCount: number
+        mirrorName?: string
+      },
+    ) => {
       return downloadManager.createTask(
         payload.originalUrl,
         payload.resolvedUrl,
         payload.fileName,
         payload.saveFolder,
         payload.threadCount,
+        payload.mirrorName,
       )
     },
   )

@@ -51,6 +51,10 @@ const zhCN = {
       mirrorFooterCount: '已启用 {{enabled}} / 共 {{total}}',
       shareRelay: '分享',
       removeRelay: '删除',
+      enableGhProxyFamily: '启用 GH-Proxy 系',
+    },
+    downloads: {
+      mirror: '加速镜像',
     },
     add: {
       urls: '链接',
@@ -88,6 +92,8 @@ const zhCN = {
     settings: {
       mirrorTestConcurrency: '镜像测速并发',
       mirrorTestConcurrencyHint: '同时对多少个中转站发起 HEAD 测速（1–128）。站数更少时会全部一起测。',
+      mirrorTestTimeout: '测速超时（秒）',
+      mirrorTestTimeoutHint: '单个镜像测速的最长等待时间（3–120 秒）。HEAD 不可用时会自动尝试 GET。',
     },
   },
   settings: {
@@ -151,6 +157,10 @@ const enUS = {
       mirrorFooterCount: '{{enabled}} enabled / {{total}} total',
       shareRelay: 'Share',
       removeRelay: 'Remove',
+      enableGhProxyFamily: 'Enable GH-Proxy family',
+    },
+    downloads: {
+      mirror: 'Mirror',
     },
     add: {
       urls: 'URL',
@@ -173,6 +183,8 @@ const enUS = {
       mirrorTestConcurrency: 'Mirror test concurrency',
       mirrorTestConcurrencyHint:
         'How many relays to HEAD-test in parallel (1–128). Fewer relays means all are tested at once.',
+      mirrorTestTimeout: 'Speed test timeout (s)',
+      mirrorTestTimeoutHint: 'Per-relay timeout (3–120 s). Falls back to GET when HEAD is not supported.',
     },
     about: {
       iconAlt: 'GitQuickly icon',

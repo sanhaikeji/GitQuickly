@@ -32,6 +32,7 @@ export function GitQuicklyGithubMirrorsTab({
   const [hideDisabled, setHideDisabled] = useState(false)
   const [source, setSource] = useState<SourceFilter>('all')
   const [busyPrefix, setBusyPrefix] = useState<string | null>(null)
+  const [batchBusy, setBatchBusy] = useState(false)
 
   const load = useCallback(async () => {
     const list = await window.gitQuickly.listMirrors()
@@ -93,6 +94,23 @@ export function GitQuicklyGithubMirrorsTab({
             onClick={() => onRefreshCatalog?.()}
           >
             {refreshingCatalog ? t('gitquickly.github.testing') : t('gitquickly.github.refreshCatalog')}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={batchBusy}
+            onClick={() => {
+              setBatchBusy(true)
+              void window.gitQuickly
+                .enableGhProxyFamily()
+                .then((next) => {
+                  setStations(next)
+                  onPoolChange?.()
+                })
+                .finally(() => setBatchBusy(false))
+            }}
+          >
+            {t('gitquickly.github.enableGhProxyFamily')}
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-3">

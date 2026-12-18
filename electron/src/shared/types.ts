@@ -51,6 +51,8 @@ export interface DownloadTask {
   segments: DownloadSegment[]
   /** 瞬时下载速度（字节/秒），用于 Motrix 列表「下行」列 */
   downloadSpeedBps?: number
+  /** 所选 GitHub 镜像站名称（测速结果） */
+  mirrorName?: string
 }
 
 export type AppPage = 'tasks' | 'add' | 'mirrors' | 'settings'
@@ -66,6 +68,8 @@ export interface AppSettings {
   relayCatalogUrl: string
   /** 镜像测速最大并发（全部站点同时测，完成一条推送一条） */
   mirrorTestConcurrency: number
+  /** 单站测速超时（毫秒） */
+  mirrorTestTimeoutMs: number
   /** 规范化 urlPrefix，软禁用内置/社区镜像 */
   disabledPrefixes: string[]
   customRelays: MirrorStation[]

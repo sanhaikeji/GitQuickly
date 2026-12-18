@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.5] - 2026-12-18
+
+### Added
+- CI 标签发布：Windows（Setup + Portable）+ Linux（AppImage + deb），见 `release-electron.yml`。
+- 镜像 Tab「启用 GH-Proxy 系」批量取消禁用。
+
+### Changed
+- 测速：HEAD 失败或不支持时自动 GET（Range `bytes=0-0`）重试。
+- 下载任务记录并在检查器显示所用镜像名称。
+- 设置可调测速超时（秒）。
+
 ## [1.1.1] - 2026-12-18
 
 ### Changed

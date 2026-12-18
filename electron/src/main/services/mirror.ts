@@ -184,3 +184,22 @@ export function removeRelay(urlPrefix: string): MirrorStation[] {
   saveSettings({ customRelays: next })
   return next
 }
+
+const GH_PROXY_FAMILY = /gh-?proxy|ghproxy/i
+
+export function isGhProxyFamilyStation(station: MirrorStation): boolean {
+  return GH_PROXY_FAMILY.test(station.urlPrefix) || GH_PROXY_FAMILY.test(station.name)
+}
+
+/** 批量启用名称/域名含 gh-proxy 系的镜像（从 disabledPrefixes 移除） */
+export async function enableGhProxyFamily(): Promise<MirrorStation[]> {
+  const stations = await listAllStations()
+  const settings = loadSettings()
+  const disabledPrefixes = (settings.disabledPrefixes ?? []).filter((prefix) => {
+    const station = stations.find((item) => mirrorPrefixKey(item.urlPrefix) === mirrorPrefixKey(prefix))
+    if (station && isGhProxyFamilyStation(station)) return false
+    return true
+  })
+  saveSettings({ disabledPrefixes })
+  return listAllStations()
+}

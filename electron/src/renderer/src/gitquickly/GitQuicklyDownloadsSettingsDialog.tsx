@@ -23,6 +23,7 @@ const EMPTY_SETTINGS: AppSettings = {
   theme: 'light',
   relayCatalogUrl: 'https://sanhaikeji.github.io/GitQuickly',
   mirrorTestConcurrency: 128,
+  mirrorTestTimeoutMs: 12_000,
   disabledPrefixes: [],
   customRelays: [],
 }
@@ -117,6 +118,23 @@ export function GitQuicklyDownloadsSettingsDialog({
               onChange={(e) =>
                 void save({
                   mirrorTestConcurrency: Math.min(128, Math.max(1, Number(e.target.value) || 1)),
+                })
+              }
+            />
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm font-medium">{t('gitquickly.settings.mirrorTestTimeout')}</p>
+            <p className="text-muted-foreground text-xs">{t('gitquickly.settings.mirrorTestTimeoutHint')}</p>
+            <Input
+              className="w-28"
+              type="number"
+              min={3}
+              max={120}
+              value={Math.round(settings.mirrorTestTimeoutMs / 1000)}
+              disabled={saving}
+              onChange={(e) =>
+                void save({
+                  mirrorTestTimeoutMs: Math.min(120_000, Math.max(3_000, (Number(e.target.value) || 12) * 1000)),
                 })
               }
             />

@@ -27,9 +27,10 @@ export function AddPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
-  const preset = location.state as { url?: string; resolvedUrl?: string } | null
+  const preset = location.state as { url?: string; resolvedUrl?: string; mirrorName?: string } | null
   const [url, setUrl] = useState(preset?.url ?? '')
   const [resolved, setResolved] = useState(preset?.resolvedUrl ?? '')
+  const [mirrorName, setMirrorName] = useState(preset?.mirrorName ?? '')
   const [folder, setFolder] = useState('')
   const [fileName, setFileName] = useState(
     preset?.resolvedUrl ? fileNameFromUrl(preset.resolvedUrl) : '',
@@ -68,6 +69,7 @@ export function AddPage() {
       const best = list.find((r) => r.success)
       if (best) {
         setResolved(best.resolvedUrl)
+        setMirrorName(best.station.name)
         setFileName(fileNameFromUrl(best.resolvedUrl))
         setStatus(t('gitquickly.add.best', { name: best.station.name, ms: best.latencyMs.toFixed(1) }))
       } else {
@@ -82,6 +84,7 @@ export function AddPage() {
 
   const pick = (r: SpeedTestResult) => {
     setResolved(r.resolvedUrl)
+    setMirrorName(r.station.name)
     setFileName(fileNameFromUrl(r.resolvedUrl))
   }
 
@@ -98,6 +101,7 @@ export function AddPage() {
         fileName: fileName.trim() || fileNameFromUrl(resolved),
         saveFolder: folder.trim(),
         threadCount: threads,
+        mirrorName: mirrorName.trim() || undefined,
       })
       navigate('/downloads/all')
     } finally {

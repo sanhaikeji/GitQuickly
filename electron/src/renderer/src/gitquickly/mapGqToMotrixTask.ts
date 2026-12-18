@@ -62,6 +62,7 @@ export function mapGqToMotrixTask(gq: GqTask): DownloadTask {
     fileCount: 1,
     source: 'user',
     sourceMeta: null,
+    comment: gq.mirrorName?.trim() ? gq.mirrorName : null,
     instances: [
       {
         instanceId: gq.id,

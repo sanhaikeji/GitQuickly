@@ -42,11 +42,13 @@ export class DownloadManager {
     fileName: string,
     saveFolder: string,
     threadCount: number,
+    mirrorName?: string,
   ): DownloadTask {
     const task: DownloadTask = {
       id: randomUUID().replace(/-/g, ''),
       originalUrl,
       resolvedUrl,
+      mirrorName: mirrorName?.trim() || undefined,
       fileName,
       saveFolder,
       savePath: join(saveFolder, fileName),

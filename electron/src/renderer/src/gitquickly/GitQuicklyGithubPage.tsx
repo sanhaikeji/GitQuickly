@@ -353,7 +353,11 @@ export function GitQuicklyGithubPage() {
             onCancel={() => navigate('/downloads/all')}
             onSubmit={() =>
               navigate('/add', {
-                state: { url: url.trim(), resolvedUrl: picked?.resolvedUrl ?? '' },
+                state: {
+                  url: url.trim(),
+                  resolvedUrl: picked?.resolvedUrl ?? '',
+                  mirrorName: picked?.station.name ?? '',
+                },
               })
             }
             submitLabel={t('gitquickly.github.useMirror')}

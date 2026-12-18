@@ -15,6 +15,7 @@ const DEFAULTS: AppSettings = {
   theme: 'light',
   relayCatalogUrl: 'https://sanhaikeji.github.io/GitQuickly',
   mirrorTestConcurrency: 128,
+  mirrorTestTimeoutMs: 12_000,
   disabledPrefixes: [],
   customRelays: [],
 }
