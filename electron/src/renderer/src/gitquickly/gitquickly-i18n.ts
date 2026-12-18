@@ -54,11 +54,15 @@ const zhCN = {
       newDownload: '新建下载…',
       allDownloads: '全部下载',
     },
+    settings: {
+      mirrorTestConcurrency: '镜像测速并发',
+      mirrorTestConcurrencyHint: '同时对多少个中转站发起 HEAD 测速（1–128）。站数更少时会全部一起测。',
+    },
   },
   settings: {
     cards: {
       appearance: { title: '外观', desc: '主题、语言与侧栏颜色' },
-      downloads: { title: '下载', desc: '默认保存目录与连接数' },
+      downloads: { title: '下载', desc: '默认保存目录、连接数与测速并发' },
       about: { title: '关于 GitQuickly', desc: '版本、作者，以及界面来源于 Motrix' },
     },
   },
@@ -103,6 +107,11 @@ const enUS = {
       failed: 'Speed test failed',
       needTest: 'Run a speed test first',
     },
+    settings: {
+      mirrorTestConcurrency: 'Mirror test concurrency',
+      mirrorTestConcurrencyHint:
+        'How many relays to HEAD-test in parallel (1–128). Fewer relays means all are tested at once.',
+    },
     about: {
       iconAlt: 'GitQuickly icon',
       version: 'Version {{version}}',
@@ -123,7 +132,7 @@ const enUS = {
   settings: {
     cards: {
       appearance: { title: 'Appearance', desc: 'Theme, language, and sidebar color' },
-      downloads: { title: 'Downloads', desc: 'Default folder and connections' },
+      downloads: { title: 'Downloads', desc: 'Default folder, connections, and mirror test concurrency' },
       about: { title: 'About GitQuickly', desc: 'Version, author, and the Motrix interface credit' },
     },
   },

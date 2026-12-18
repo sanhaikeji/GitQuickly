@@ -21,6 +21,9 @@ const EMPTY_SETTINGS: AppSettings = {
   uiShell: 'electron-motrix',
   language: 'zh-CN',
   theme: 'light',
+  relayCatalogUrl: 'https://sanhaikeji.github.io/GitQuickly',
+  mirrorTestConcurrency: 128,
+  customRelays: [],
 }
 
 export function GitQuicklyDownloadsSettingsDialog({
@@ -98,6 +101,23 @@ export function GitQuicklyDownloadsSettingsDialog({
               value={settings.defaultThreadCount}
               disabled={saving}
               onChange={(e) => void save({ defaultThreadCount: Number(e.target.value) })}
+            />
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm font-medium">{t('gitquickly.settings.mirrorTestConcurrency')}</p>
+            <p className="text-muted-foreground text-xs">{t('gitquickly.settings.mirrorTestConcurrencyHint')}</p>
+            <Input
+              className="w-28"
+              type="number"
+              min={1}
+              max={128}
+              value={settings.mirrorTestConcurrency}
+              disabled={saving}
+              onChange={(e) =>
+                void save({
+                  mirrorTestConcurrency: Math.min(128, Math.max(1, Number(e.target.value) || 1)),
+                })
+              }
             />
           </div>
         </div>
