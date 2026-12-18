@@ -1,6 +1,7 @@
 import { FooterActions } from '@renderer/components/add-task/footer-actions'
 import { taskFormFooter } from '@renderer/components/task-form-layout'
 import { PanelShell } from '@renderer/components/desktop-kit/panel/panel-shell'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import {
   InputGroup,
@@ -9,6 +10,7 @@ import {
   InputGroupTextarea,
 } from '@renderer/components/ui/input-group'
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from '@renderer/components/ui/scroll-area'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@renderer/components/ui/tabs'
 import { cn } from '@renderer/lib/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -32,17 +34,17 @@ function ResultRow({
     <button
       type="button"
       className={cn(
-        'flex w-full items-center justify-between gap-4 border-b border-border px-3 py-2 text-left text-sm last:border-b-0 hover:bg-accent/40',
-        active && 'bg-accent/60',
+        'flex w-full items-center justify-between gap-4 border-b border-border px-3 py-2.5 text-left text-sm transition-colors duration-150 motion-reduce:transition-none last:border-b-0 hover:bg-accent/50',
+        active && 'bg-accent/70 ring-1 ring-inset ring-primary/25',
         !result.success && 'opacity-80',
       )}
       onClick={onPick}
     >
       <span className="min-w-0">
-        <strong>{result.station.name}</strong>
-        <span className="mt-0.5 block truncate text-xs text-muted-foreground">{result.resolvedUrl}</span>
+        <strong className="font-medium">{result.station.name}</strong>
+        <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{result.resolvedUrl}</span>
       </span>
-      <span className={cn('shrink-0 tabular-nums', result.success ? 'text-foreground' : 'text-destructive')}>
+      <span className={cn('shrink-0 tabular-nums text-xs font-medium', result.success ? 'text-foreground' : 'text-destructive')}>
         {result.success ? `${result.latencyMs.toFixed(1)} ms` : result.error}
       </span>
     </button>
@@ -81,9 +83,9 @@ export function GitQuicklyGithubPage() {
     try {
       const { stats } = await window.gitQuickly.refreshRelayCatalog()
       setPool(stats)
-      setStatus(t('gitquickly.github.refreshCatalogOk'))
+      if (tab === 'speed') setStatus(t('gitquickly.github.refreshCatalogOk'))
     } catch {
-      setStatus(t('gitquickly.github.refreshCatalogFailed'))
+      if (tab === 'speed') setStatus(t('gitquickly.github.refreshCatalogFailed'))
     } finally {
       setRefreshingCatalog(false)
     }
@@ -176,57 +178,79 @@ export function GitQuicklyGithubPage() {
   return (
     <PanelShell
       title={
-        <div className="min-w-0">
+        <div className="min-w-0 space-y-2">
           <h1 className="select-none text-2xl font-semibold tracking-tight">{t('gitquickly.github.title')}</h1>
-          <p className="mt-1 text-sm font-normal text-muted-foreground">
-            {t('gitquickly.github.relayPool', {
-              enabled: pool.enabled,
-              total: pool.total,
-              community: pool.community,
-            })}
-          </p>
-        </div>
-      }
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant={tab === 'speed' ? 'secondary' : 'outline'} size="sm" onClick={() => setTab('speed')}>
-            {t('gitquickly.github.tabSpeed')}
-          </Button>
-          <Button variant={tab === 'mirrors' ? 'secondary' : 'outline'} size="sm" onClick={() => setTab('mirrors')}>
-            {t('gitquickly.github.tabMirrors')}
-          </Button>
-          {tab === 'speed' && (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={refreshingCatalog || loading}
-              onClick={() => void refreshCatalog()}
-            >
-              {refreshingCatalog ? t('gitquickly.github.testing') : t('gitquickly.github.refreshCatalog')}
-            </Button>
-          )}
+          <div className="flex flex-wrap gap-1.5">
+            <Badge variant="secondary" className="tabular-nums font-normal">
+              {t('gitquickly.github.badgeEnabled', { count: pool.enabled })}
+            </Badge>
+            <Badge variant="outline" className="tabular-nums font-normal">
+              {t('gitquickly.github.badgeTotal', { count: pool.total })}
+            </Badge>
+            {pool.community > 0 && (
+              <Badge variant="outline" className="tabular-nums font-normal">
+                {t('gitquickly.github.badgeCommunity', { count: pool.community })}
+              </Badge>
+            )}
+          </div>
         </div>
       }
       contentClassName="flex min-h-0 flex-col px-6"
     >
-      <ScrollArea className="min-h-0 flex-1">
-        <ScrollAreaViewport>
-          <ScrollAreaContent className="mx-auto flex max-w-3xl flex-col gap-4 py-4">
-            {tab === 'mirrors' ? (
-              <GitQuicklyGithubMirrorsTab
-                onPoolChange={() => {
-                  void loadPoolStats()
-                }}
-              />
-            ) : (
-              <>
-                <p className="text-sm text-muted-foreground">{status}</p>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setTab(value as GithubTab)}
+        className="flex min-h-0 flex-1 flex-col gap-3 pt-1"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <TabsList variant="default" className="h-9">
+            <TabsTrigger value="speed">{t('gitquickly.github.tabSpeed')}</TabsTrigger>
+            <TabsTrigger value="mirrors">{t('gitquickly.github.tabMirrors')}</TabsTrigger>
+          </TabsList>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={refreshingCatalog || loading}
+            onClick={() => void refreshCatalog()}
+          >
+            {refreshingCatalog ? t('gitquickly.github.refreshing') : t('gitquickly.github.refreshCatalog')}
+          </Button>
+        </div>
+
+        <ScrollArea className="min-h-0 flex-1">
+          <ScrollAreaViewport>
+            <ScrollAreaContent className="mx-auto flex max-w-3xl flex-col pb-4">
+              <TabsContent value="speed" className="mt-0 flex flex-col gap-4 data-[state=inactive]:hidden">
+                <div
+                  className={cn(
+                    'rounded-xl border px-3 py-2.5 text-sm transition-colors duration-200 motion-reduce:transition-none',
+                    loading ? 'border-primary/30 bg-primary/5' : 'border-border/80 bg-muted/20',
+                  )}
+                >
+                  <p className="text-muted-foreground leading-relaxed">{status}</p>
+                </div>
+
+                {picked?.success && !loading && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5 motion-reduce:transition-none">
+                    <p className="min-w-0 text-sm">
+                      <span className="font-medium text-foreground">{picked.station.name}</span>
+                      <span className="ms-2 tabular-nums text-muted-foreground">{picked.latencyMs.toFixed(1)} ms</span>
+                    </p>
+                    <Button variant="secondary" size="sm" onClick={() => void copyBest()}>
+                      {t('gitquickly.github.copyBest')}
+                    </Button>
+                  </div>
+                )}
+
                 {loading && testProgress.total > 0 && (
                   <div className="space-y-2">
                     <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full bg-primary transition-all" style={{ width: `${progressPct}%` }} />
+                      <div
+                        className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"
+                        style={{ width: `${progressPct}%` }}
+                      />
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs tabular-nums text-muted-foreground">
                       {t('gitquickly.github.testingProgress', {
                         done: testProgress.done,
                         total: testProgress.total,
@@ -234,6 +258,7 @@ export function GitQuicklyGithubPage() {
                     </p>
                   </div>
                 )}
+
                 <InputGroup>
                   <InputGroupAddon align="block-start">
                     <InputGroupText>{t('gitquickly.add.urls')}</InputGroupText>
@@ -246,6 +271,7 @@ export function GitQuicklyGithubPage() {
                     className="min-h-[120px] font-mono text-sm"
                   />
                 </InputGroup>
+
                 <div className="flex flex-wrap gap-2">
                   <Button disabled={loading} onClick={() => void test()}>
                     {loading ? t('gitquickly.github.testing') : t('gitquickly.github.test')}
@@ -255,19 +281,15 @@ export function GitQuicklyGithubPage() {
                       {t('gitquickly.github.cancelTest')}
                     </Button>
                   )}
-                  {picked?.success && (
-                    <Button variant="outline" onClick={() => void copyBest()}>
-                      {t('gitquickly.github.copyBest')}
-                    </Button>
-                  )}
-                  {results.length > 0 && (
+                  {results.length > 0 && !loading && (
                     <Button variant="outline" onClick={() => void exportResults()}>
                       {t('gitquickly.github.exportResults')}
                     </Button>
                   )}
                 </div>
+
                 {successRows.length > 0 && (
-                  <div className="overflow-hidden rounded-lg border border-border bg-card">
+                  <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                     {successRows.map((result) => (
                       <ResultRow
                         key={result.station.urlPrefix}
@@ -278,32 +300,51 @@ export function GitQuicklyGithubPage() {
                     ))}
                   </div>
                 )}
+
                 {failedRows.length > 0 && (
                   <div className="space-y-2">
-                    <Button variant="ghost" size="sm" onClick={() => setShowFailed((value) => !value)}>
+                    <Button variant="ghost" size="sm" className="h-8" onClick={() => setShowFailed((value) => !value)}>
                       {showFailed
                         ? t('gitquickly.github.hideFailed')
                         : t('gitquickly.github.showFailed', { count: failedRows.length })}
                     </Button>
-                    {showFailed && (
-                      <div className="overflow-hidden rounded-lg border border-dashed border-border bg-card/60">
-                        {failedRows.map((result) => (
-                          <ResultRow
-                            key={result.station.urlPrefix}
-                            result={result}
-                            active={false}
-                            onPick={() => undefined}
-                          />
-                        ))}
+                    <div
+                      className={cn(
+                        'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
+                        showFailed ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                      )}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="overflow-hidden rounded-xl border border-dashed border-border bg-card/60">
+                          {failedRows.map((result) => (
+                            <ResultRow
+                              key={result.station.urlPrefix}
+                              result={result}
+                              active={false}
+                              onPick={() => undefined}
+                            />
+                          ))}
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 )}
-              </>
-            )}
-          </ScrollAreaContent>
-        </ScrollAreaViewport>
-      </ScrollArea>
+              </TabsContent>
+
+              <TabsContent value="mirrors" className="mt-0 data-[state=inactive]:hidden">
+                <GitQuicklyGithubMirrorsTab
+                  refreshingCatalog={refreshingCatalog}
+                  onRefreshCatalog={() => void refreshCatalog()}
+                  onPoolChange={() => {
+                    void loadPoolStats()
+                  }}
+                />
+              </TabsContent>
+            </ScrollAreaContent>
+          </ScrollAreaViewport>
+        </ScrollArea>
+      </Tabs>
+
       {tab === 'speed' && (
         <div className={taskFormFooter}>
           <FooterActions

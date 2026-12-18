@@ -47,7 +47,7 @@ function applyDisabledPrefixes(stations: MirrorStation[]): MirrorStation[] {
   }))
 }
 
-export function setMirrorPrefixEnabled(urlPrefix: string, enabled: boolean): MirrorStation[] {
+export function setMirrorPrefixEnabled(urlPrefix: string, enabled: boolean): void {
   const settings = loadSettings()
   const key = mirrorPrefixKey(urlPrefix)
   let disabled = [...(settings.disabledPrefixes ?? [])]
@@ -58,7 +58,6 @@ export function setMirrorPrefixEnabled(urlPrefix: string, enabled: boolean): Mir
     disabled = disabled.filter((prefix) => mirrorPrefixKey(prefix) !== key)
   }
   saveSettings({ disabledPrefixes: disabled })
-  return disabled
 }
 
 export function validateRelayInput(input: { name?: string; urlPrefix?: string; format?: string }): MirrorStation {

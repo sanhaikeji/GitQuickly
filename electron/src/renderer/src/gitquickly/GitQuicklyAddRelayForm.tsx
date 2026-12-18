@@ -33,7 +33,7 @@ export function GitQuicklyAddRelayForm({ onAdded }: { onAdded?: () => void }) {
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-border bg-card p-3">
+    <div className="space-y-3 rounded-xl border border-border/80 bg-card p-4 shadow-sm transition-shadow duration-200 focus-within:border-primary/30 focus-within:shadow-md motion-reduce:transition-none">
       <p className="text-sm font-medium">{t('gitquickly.github.addRelay')}</p>
       <p className="text-xs text-muted-foreground">{t('gitquickly.github.relayHint')}</p>
       <Input

@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.1] - 2026-12-18
+
+### Changed
+- GitHub 加速页 UI：Motrix Tabs、统计 Badge、状态卡片与最佳镜像条；测速进度与失败列表过渡动画（尊重 `prefers-reduced-motion`）。
+- 镜像 Tab：ToggleGroup 来源筛选、Switch 启用、斑马纹列表；「隐藏已禁用」默认关；双 Tab 均可刷新社区目录。
+
+### Fixed
+- `setMirrorPrefixEnabled` 返回值类型错误。
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

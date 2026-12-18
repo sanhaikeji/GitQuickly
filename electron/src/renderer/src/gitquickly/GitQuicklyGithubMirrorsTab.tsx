@@ -1,5 +1,8 @@
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
+import { Switch } from '@renderer/components/ui/switch'
+import { ToggleGroup, ToggleGroupItem } from '@renderer/components/ui/toggle-group'
 import { cn } from '@renderer/lib/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,11 +17,19 @@ function sourceLabel(station: MirrorStation): SourceFilter {
   return 'builtin'
 }
 
-export function GitQuicklyGithubMirrorsTab({ onPoolChange }: { onPoolChange?: () => void }) {
+export function GitQuicklyGithubMirrorsTab({
+  onPoolChange,
+  onRefreshCatalog,
+  refreshingCatalog,
+}: {
+  onPoolChange?: () => void
+  onRefreshCatalog?: () => void
+  refreshingCatalog?: boolean
+}) {
   const { t } = useTranslation()
   const [stations, setStations] = useState<MirrorStation[]>([])
   const [search, setSearch] = useState('')
-  const [onlyEnabled, setOnlyEnabled] = useState(false)
+  const [hideDisabled, setHideDisabled] = useState(false)
   const [source, setSource] = useState<SourceFilter>('all')
   const [busyPrefix, setBusyPrefix] = useState<string | null>(null)
 
@@ -35,19 +46,19 @@ export function GitQuicklyGithubMirrorsTab({ onPoolChange }: { onPoolChange?: ()
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return stations.filter((station) => {
-      if (onlyEnabled && !station.enabled) return false
+      if (hideDisabled && !station.enabled) return false
       if (source !== 'all' && sourceLabel(station) !== source) return false
       if (!q) return true
       return station.name.toLowerCase().includes(q) || station.urlPrefix.toLowerCase().includes(q)
     })
-  }, [onlyEnabled, search, source, stations])
+  }, [hideDisabled, search, source, stations])
 
   const enabledCount = stations.filter((station) => station.enabled).length
 
-  const toggle = async (station: MirrorStation) => {
+  const toggle = async (station: MirrorStation, nextEnabled: boolean) => {
     setBusyPrefix(station.urlPrefix)
     try {
-      const next = await window.gitQuickly.setMirrorEnabled(station.urlPrefix, !station.enabled)
+      const next = await window.gitQuickly.setMirrorEnabled(station.urlPrefix, nextEnabled)
       setStations(next)
       onPoolChange?.()
     } finally {
@@ -66,84 +77,106 @@ export function GitQuicklyGithubMirrorsTab({ onPoolChange }: { onPoolChange?: ()
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('gitquickly.github.mirrorSearch')}
-          className="max-w-xs"
-        />
-        <Button variant={onlyEnabled ? 'secondary' : 'outline'} size="sm" onClick={() => setOnlyEnabled((v) => !v)}>
-          {t('gitquickly.github.mirrorOnlyEnabled')}
-        </Button>
-        <select
-          className="h-9 rounded-md border border-border bg-background px-2 text-sm"
-          value={source}
-          onChange={(event) => setSource(event.target.value as SourceFilter)}
-        >
-          <option value="all">{t('gitquickly.github.mirrorFilterAll')}</option>
-          <option value="builtin">{t('gitquickly.github.mirrorFilterBuiltin')}</option>
-          <option value="community">{t('gitquickly.github.mirrorFilterCommunity')}</option>
-          <option value="local">{t('gitquickly.github.mirrorFilterLocal')}</option>
-        </select>
-      </div>
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
-        {filtered.map((station) => (
-          <div
-            key={station.urlPrefix}
-            className={cn(
-              'flex items-start gap-3 border-b border-border px-3 py-2 text-sm last:border-b-0',
-              !station.enabled && 'opacity-55',
-            )}
+    <div className="flex flex-col gap-4 motion-reduce:transition-none">
+      <div className="flex flex-col gap-3 rounded-xl border border-border/80 bg-muted/25 p-3 backdrop-blur-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('gitquickly.github.mirrorSearch')}
+            className="max-w-sm flex-1 bg-background transition-shadow focus-visible:shadow-sm"
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={refreshingCatalog}
+            onClick={() => onRefreshCatalog?.()}
           >
-            <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
-              <input
-                type="checkbox"
-                className="mt-1"
+            {refreshingCatalog ? t('gitquickly.github.testing') : t('gitquickly.github.refreshCatalog')}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <ToggleGroup
+            value={[source]}
+            onValueChange={(value) => {
+              const next = value[0] as SourceFilter | undefined
+              if (next) setSource(next)
+            }}
+          >
+            <ToggleGroupItem value="all">{t('gitquickly.github.mirrorFilterAll')}</ToggleGroupItem>
+            <ToggleGroupItem value="builtin">{t('gitquickly.github.mirrorFilterBuiltin')}</ToggleGroupItem>
+            <ToggleGroupItem value="community">{t('gitquickly.github.mirrorFilterCommunity')}</ToggleGroupItem>
+            <ToggleGroupItem value="local">{t('gitquickly.github.mirrorFilterLocal')}</ToggleGroupItem>
+          </ToggleGroup>
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            <Switch
+              size="sm"
+              checked={hideDisabled}
+              onCheckedChange={(checked) => setHideDisabled(checked)}
+            />
+            {t('gitquickly.github.mirrorHideDisabled')}
+          </label>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <ul className="divide-y divide-border">
+          {filtered.map((station, index) => (
+            <li
+              key={station.urlPrefix}
+              className={cn(
+                'flex items-start gap-3 px-3 py-2.5 text-sm transition-colors duration-150 motion-reduce:transition-none',
+                !station.enabled && 'bg-muted/20 opacity-70',
+                index % 2 === 1 && station.enabled && 'bg-muted/10',
+              )}
+            >
+              <Switch
+                size="sm"
+                className="mt-0.5 shrink-0"
                 checked={station.enabled}
                 disabled={busyPrefix === station.urlPrefix}
-                onChange={() => void toggle(station)}
+                onCheckedChange={(checked) => void toggle(station, checked)}
               />
               <span className="min-w-0 flex-1">
-                <span className="font-medium">{station.name}</span>
+                <span className="font-medium leading-snug">{station.name}</span>
                 <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{station.urlPrefix}</span>
               </span>
-            </label>
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {t(`gitquickly.github.mirrorSource.${sourceLabel(station)}`)}
-            </span>
-            {station.source === 'local' && (
-              <div className="flex shrink-0 gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  disabled={busyPrefix === station.urlPrefix}
-                  onClick={() => void window.gitQuickly.openMirrorCommunityIssue(station)}
-                >
-                  {t('gitquickly.github.shareRelay')}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 px-2 text-xs text-destructive"
-                  disabled={busyPrefix === station.urlPrefix}
-                  onClick={() => void removeLocal(station)}
-                >
-                  {t('gitquickly.github.removeRelay')}
-                </Button>
-              </div>
-            )}
-          </div>
-        ))}
+              <Badge variant="outline" className="shrink-0 text-[10px] font-normal uppercase tracking-wide">
+                {t(`gitquickly.github.mirrorSource.${sourceLabel(station)}`)}
+              </Badge>
+              {station.source === 'local' && (
+                <div className="flex shrink-0 gap-0.5">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    disabled={busyPrefix === station.urlPrefix}
+                    onClick={() => void window.gitQuickly.openMirrorCommunityIssue(station)}
+                  >
+                    {t('gitquickly.github.shareRelay')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs text-destructive hover:text-destructive"
+                    disabled={busyPrefix === station.urlPrefix}
+                    onClick={() => void removeLocal(station)}
+                  >
+                    {t('gitquickly.github.removeRelay')}
+                  </Button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
         {filtered.length === 0 && (
-          <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t('gitquickly.github.mirrorEmpty')}</p>
+          <p className="px-3 py-10 text-center text-sm text-muted-foreground">{t('gitquickly.github.mirrorEmpty')}</p>
         )}
       </div>
-      <p className="text-sm text-muted-foreground">
+
+      <p className="text-sm tabular-nums text-muted-foreground">
         {t('gitquickly.github.mirrorFooterCount', { enabled: enabledCount, total: stations.length })}
       </p>
       <GitQuicklyAddRelayForm onAdded={() => void load()} />
