@@ -42,6 +42,7 @@ export function GitQuicklyMenuButton() {
         <ChevronDownIcon aria-hidden className="size-3 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="app-no-drag min-w-48" data-menu-density="compact">
+        <DropdownMenuItem onClick={() => go('/settings/update')}>{t('gitquickly.menu.checkUpdate')}</DropdownMenuItem>
         <DropdownMenuItem onClick={() => go('/settings/about')}>{t('gitquickly.menu.about')}</DropdownMenuItem>
         <DropdownMenuItem onClick={() => go('/settings')}>{t('gitquickly.nav.settings')}</DropdownMenuItem>
         <DropdownMenuSeparator />

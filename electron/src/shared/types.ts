@@ -85,6 +85,36 @@ export interface GithubReleaseCatalog {
   releases: GithubReleaseItem[]
 }
 
+export type AppUpdatePhase =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'not-available'
+  | 'downloading'
+  | 'downloaded'
+  | 'error'
+  | 'unsupported'
+
+export interface AppUpdateProgress {
+  percent: number
+  transferred: number
+  total: number
+}
+
+export interface AppUpdateSnapshot {
+  phase: AppUpdatePhase
+  currentVersion: string
+  latestVersion?: string
+  releaseNotes?: string
+  releaseUrl?: string
+  downloadUrl?: string
+  progress?: AppUpdateProgress
+  error?: string
+  canInstall: boolean
+  portable: boolean
+  unsupportedReason?: 'dev' | 'portable' | 'platform'
+}
+
 export type AppPage = 'tasks' | 'add' | 'mirrors' | 'settings'
 
 export interface AppSettings {

@@ -5,17 +5,29 @@ import { SettingsCard } from '@renderer/routes/settings/cards/settings-card'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { GitQuicklyAboutDialog } from './GitQuicklyAboutDialog'
+import { GitQuicklyAppUpdateDialog } from './GitQuicklyAppUpdateDialog'
 import { GitQuicklyDownloadsSettingsDialog } from './GitQuicklyDownloadsSettingsDialog'
 import { GitQuicklyLogo } from './GitQuicklyLogo'
 
 const downloadsMeta = SETTINGS_CARDS.find((c) => c.id === 'downloads')
 const aboutMeta = SETTINGS_CARDS.find((c) => c.id === 'about')
 
+const updateCard = downloadsMeta
+  ? {
+      id: 'update' as const,
+      labelKey: 'settings.cards.update.title',
+      descKey: 'settings.cards.update.desc',
+      icon: downloadsMeta.icon,
+      Dialog: GitQuicklyAppUpdateDialog,
+    }
+  : null
+
 const GITQUICKLY_SETTINGS_CARDS = [
   SETTINGS_CARDS.find((c) => c.id === 'appearance')!,
   downloadsMeta
     ? { ...downloadsMeta, Dialog: GitQuicklyDownloadsSettingsDialog }
     : null,
+  updateCard,
   aboutMeta
     ? {
         ...aboutMeta,

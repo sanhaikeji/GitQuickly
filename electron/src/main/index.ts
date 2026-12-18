@@ -13,6 +13,7 @@ function agentLogMain(
   if (!AGENT_DEBUG) return
   console.debug('[GitQuickly agent]', location, message, data, hypothesisId)
 }
+import { initAppUpdater } from './services/appUpdate'
 import { registerIpc } from './ipc'
 import { registerMotrixBridge } from './motrix-bridge'
 
@@ -78,6 +79,7 @@ app.whenReady().then(() => {
   registerIpc()
   registerMotrixBridge()
   createWindow()
+  initAppUpdater(() => mainWindow)
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

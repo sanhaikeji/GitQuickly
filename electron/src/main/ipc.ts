@@ -1,4 +1,4 @@
-import { dialog, ipcMain, shell } from 'electron'
+import { app, dialog, ipcMain, shell } from 'electron'
 import type { AppSettings } from '../shared/types'
 import { downloadManager } from './services/downloadManager'
 import {
@@ -12,6 +12,13 @@ import {
   setMirrorPrefixEnabled,
 } from './services/mirror'
 import { loadSettings, saveSettings } from './services/settings'
+import {
+  cancelAppUpdateDownload,
+  checkForAppUpdate,
+  downloadAppUpdate,
+  getAppUpdateSnapshot,
+  installAppUpdate,
+} from './services/appUpdate'
 import { listGithubReleases } from './services/githubReleases'
 import { testAll } from './services/speedTest'
 
@@ -122,4 +129,16 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('github:listReleases', (_e, input: string) => listGithubReleases(input))
+
+  ipcMain.handle('app:version', () => app.getVersion())
+  ipcMain.handle('update:getSnapshot', () => getAppUpdateSnapshot())
+  ipcMain.handle('update:check', () => checkForAppUpdate())
+  ipcMain.handle('update:download', () => downloadAppUpdate())
+  ipcMain.handle('update:install', () => installAppUpdate())
+  ipcMain.handle('update:cancelDownload', () => cancelAppUpdateDownload())
+  ipcMain.on('update:subscribe', (event) => {
+    const wc = event.sender
+    wc.send('update:state', getAppUpdateSnapshot())
+    wc.once('destroyed', () => undefined)
+  })
 }

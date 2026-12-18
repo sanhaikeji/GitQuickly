@@ -1,6 +1,6 @@
 {
   "name": "gitquickly-electron",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "GitQuickly — Motrix UI shell for GitHub accelerated downloads",
   "main": "./out/main/index.js",
   "type": "module",
@@ -24,6 +24,7 @@
     "@tanstack/react-virtual": "^3.14.31",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "electron-updater": "^6.6.2",
     "i18next": "^27.2.10",
     "lucide-react": "^1.85.0",
     "next-themes": "^0.4.6",
@@ -98,6 +99,11 @@
     },
     "deb": {
       "artifactName": "GitQuickly-${version}-${arch}.deb"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "sanhaikeji",
+      "repo": "GitQuickly"
     }
   }
 }

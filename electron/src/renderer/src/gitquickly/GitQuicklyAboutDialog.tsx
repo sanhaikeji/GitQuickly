@@ -8,12 +8,21 @@ import {
   DialogTitle,
 } from '@renderer/components/ui/dialog'
 import type { SettingsCardDialogProps } from '@renderer/routes/settings/cards/card-types'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 
 const logoUrl = `${import.meta.env.BASE_URL}gitquickly-logo.jpg`
 
 export function GitQuicklyAboutDialog({ open, onClose, labelKey, descKey }: SettingsCardDialogProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [version, setVersion] = useState('…')
+
+  useEffect(() => {
+    if (!open) return
+    void window.gitQuickly.getAppVersion().then(setVersion)
+  }, [open])
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
@@ -31,7 +40,7 @@ export function GitQuicklyAboutDialog({ open, onClose, labelKey, descKey }: Sett
           />
           <div className="min-w-0">
             <h2 className="text-lg font-semibold tracking-tight">GitQuickly</h2>
-            <p className="text-sm text-muted-foreground">{t('gitquickly.about.version', { version: '1.0.0' })}</p>
+            <p className="text-sm text-muted-foreground">{t('gitquickly.about.version', { version })}</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('gitquickly.about.tagline')}</p>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t('gitquickly.about.attribution')}</p>
           </div>
@@ -46,7 +55,17 @@ export function GitQuicklyAboutDialog({ open, onClose, labelKey, descKey }: Sett
             <dd>MIT（含 Motrix MIT 代码）</dd>
           </div>
         </dl>
-        <DialogFooter className="border-t border-border px-6 py-3">
+        <DialogFooter className="gap-2 border-t border-border px-6 py-3">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              onClose()
+              navigate('/settings/update')
+            }}
+          >
+            {t('gitquickly.update.check')}
+          </Button>
           <Button size="sm" onClick={onClose}>
             {t('common.close')}
           </Button>

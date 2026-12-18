@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.7] - 2026-12-18
+
+### Added
+- **设置 → 版本与更新**：检查 GitHub Release、`electron-updater` 通道，应用内下载安装包并一键安装重启（便携版/开发模式除外）。
+- 菜单与关于页入口；无 `latest.yml` 时回退 GitHub API 下载 Setup。
+
 ## [1.1.6] - 2026-12-18
 
 ### Added

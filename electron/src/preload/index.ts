@@ -1,5 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { AppSettings, DownloadTask, GithubReleaseCatalog, SpeedTestResult } from '../shared/types'
+import type {
+  AppSettings,
+  AppUpdateSnapshot,
+  DownloadTask,
+  GithubReleaseCatalog,
+  SpeedTestResult,
+} from '../shared/types'
 
 const eventHandlers = new Map<string, Map<(...args: unknown[]) => void, () => void>>()
 
@@ -58,6 +64,19 @@ const gitQuickly = {
   openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
   listGithubReleases: (input: string) =>
     ipcRenderer.invoke('github:listReleases', input) as Promise<GithubReleaseCatalog>,
+
+  getAppVersion: () => ipcRenderer.invoke('app:version') as Promise<string>,
+  getAppUpdateSnapshot: () => ipcRenderer.invoke('update:getSnapshot') as Promise<AppUpdateSnapshot>,
+  checkAppUpdate: () => ipcRenderer.invoke('update:check') as Promise<AppUpdateSnapshot>,
+  downloadAppUpdate: () => ipcRenderer.invoke('update:download') as Promise<AppUpdateSnapshot>,
+  installAppUpdate: () => ipcRenderer.invoke('update:install'),
+  cancelAppUpdateDownload: () => ipcRenderer.invoke('update:cancelDownload'),
+  subscribeAppUpdate: (cb: (snap: AppUpdateSnapshot) => void) => {
+    const handler = (_: unknown, snap: AppUpdateSnapshot) => cb(snap)
+    ipcRenderer.on('update:state', handler)
+    ipcRenderer.send('update:subscribe')
+    return () => ipcRenderer.removeListener('update:state', handler)
+  },
 }
 
 const motrix = {
