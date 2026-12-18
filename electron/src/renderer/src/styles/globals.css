@@ -305,6 +305,18 @@
   --window-chrome-safe-area-leading: 160px;
 }
 
+/* The overlay window chrome is fixed and floats over the top of the window,
+   while the inset sidebar is also fixed full-height. Start the sidebar below
+   the caption row so its header/nav items don't sit under the top-left menu
+   and action buttons. Linux's overlay chrome is taller (native caption row). */
+.electron-window-chrome [data-slot="sidebar-container"] {
+  padding-top: 40px;
+}
+
+.platform-linux.window-main .electron-window-chrome [data-slot="sidebar-container"] {
+  padding-top: 54px;
+}
+
 @media (width >= 48rem) {
   .electron-window-chrome.group\/sidebar-wrapper[data-state="expanded"]
     .panel-action-align-visual-end {
