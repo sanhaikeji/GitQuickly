@@ -8,7 +8,13 @@ const gitQuickly = {
   setSettings: (patch: Partial<AppSettings>): Promise<AppSettings> => ipcRenderer.invoke('settings:set', patch),
 
   listMirrors: () => ipcRenderer.invoke('mirrors:list'),
-  testMirrors: (url: string): Promise<SpeedTestResult[]> => ipcRenderer.invoke('mirrors:test', url),
+  testMirrors: (url: string, onProgress?: (result: SpeedTestResult) => void): Promise<SpeedTestResult[]> => {
+    const handler = (_: unknown, result: SpeedTestResult) => onProgress?.(result)
+    if (onProgress) ipcRenderer.on('mirrors:testProgress', handler)
+    return ipcRenderer.invoke('mirrors:test', url).finally(() => {
+      if (onProgress) ipcRenderer.removeListener('mirrors:testProgress', handler)
+    })
+  },
   addMirror: (payload: { name: string; urlPrefix: string; format?: string; share?: boolean }) =>
     ipcRenderer.invoke('mirrors:add', payload),
   removeMirror: (urlPrefix: string) => ipcRenderer.invoke('mirrors:remove', urlPrefix),

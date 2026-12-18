@@ -1,14 +1,14 @@
 import type { MirrorStation } from '../../shared/types'
+import builtinCatalog from '../../shared/builtin-mirrors.json'
 import { loadSettings, saveSettings } from './settings'
 
-const BUILT_IN: MirrorStation[] = [
-  { name: 'GH-Proxy', urlPrefix: 'https://gh-proxy.com/', format: '{prefix}{url}', enabled: true, source: 'builtin' },
-  { name: 'GHProxy (net)', urlPrefix: 'https://ghproxy.net/', format: '{prefix}{url}', enabled: true, source: 'builtin' },
-  { name: 'GitProxy API', urlPrefix: 'https://api.gitproxy.dev/', format: '{prefix}{path}', enabled: true, source: 'builtin' },
-  { name: 'GitHub Akams', urlPrefix: 'https://github.akams.cn/', format: '{prefix}{url}', enabled: true, source: 'builtin' },
-  { name: 'HomeBoyC GHProxy', urlPrefix: 'https://ghproxy.homeboyc.cn/', format: '{prefix}{url}', enabled: true, source: 'builtin' },
-  { name: 'Moeyy GH-Proxy', urlPrefix: 'https://ghproxy.moeyy.cn/', format: '{prefix}{url}', enabled: true, source: 'builtin' },
-]
+const BUILT_IN: MirrorStation[] = builtinCatalog.relays.map((item) => ({
+  name: item.name,
+  urlPrefix: item.urlPrefix,
+  format: item.format === '{prefix}{path}' ? '{prefix}{path}' : '{prefix}{url}',
+  enabled: item.enabled !== false,
+  source: 'builtin',
+}))
 
 export function getBuiltInStations(): MirrorStation[] {
   return BUILT_IN.map((s) => ({ ...s }))

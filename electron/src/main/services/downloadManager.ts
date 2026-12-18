@@ -56,7 +56,7 @@ export class DownloadManager {
       status: 'pending',
       statusMessage: '',
       createdAt: new Date().toISOString(),
-      threadCount: Math.min(64, Math.max(1, threadCount)),
+      threadCount: Math.min(128, Math.max(1, threadCount)),
       supportsRange: false,
       segments: [],
     }

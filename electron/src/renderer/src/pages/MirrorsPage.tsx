@@ -1,6 +1,7 @@
 import { PanelShell } from '@renderer/components/desktop-kit/panel/panel-shell'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
+import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
 import { useState } from 'react'
 import type { SpeedTestResult } from '../../../../shared/types'
 
@@ -16,10 +17,17 @@ export function MirrorsPage() {
       return
     }
     setLoading(true)
-    setStatus('测速中…')
+    setResults([])
+    const stations = await window.gitQuickly.listMirrors()
+    setStatus(`并发测速 0/${stations.length}`)
+    let done = 0
     try {
-      const list = await window.gitQuickly.testMirrors(url.trim())
-      setResults(list)
+      const list = await window.gitQuickly.testMirrors(url.trim(), (item) => {
+        done += 1
+        setResults((prev) => appendMirrorSpeedResult(prev, item))
+        setStatus(`并发测速 ${done}/${stations.length}`)
+      })
+      setResults(sortMirrorSpeedResults(list))
       const best = list.find((r) => r.success)
       setStatus(best ? `最佳 ${best.station.name} · ${best.latencyMs.toFixed(1)} ms` : '全部失败')
     } finally {

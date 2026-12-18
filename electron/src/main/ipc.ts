@@ -10,7 +10,13 @@ export function registerIpc(): void {
   ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => saveSettings(patch))
 
   ipcMain.handle('mirrors:list', () => listAllStations())
-  ipcMain.handle('mirrors:test', async (_e, url: string) => testAll(await listAllStations(), url))
+  ipcMain.handle('mirrors:test', async (event, url: string) => {
+    const stations = await listAllStations()
+    const wc = event.sender
+    return testAll(stations, url, (result) => {
+      if (!wc.isDestroyed()) wc.send('mirrors:testProgress', result)
+    })
+  })
   ipcMain.handle(
     'mirrors:add',
     async (_e, payload: { name: string; urlPrefix: string; format?: string; share?: boolean }) => {

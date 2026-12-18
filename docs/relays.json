@@ -1,4 +1,28 @@
 {
-  "updatedAt": "2026-12-16T00:00:00.000Z",
-  "relays": []
+  "updatedAt": "2026-12-18T04:30:00.000Z",
+  "note": "节点来源参考 MirrorHub 内容校验榜单（2026-12-18）及公开实测列表；内置列表已与客户端同步。",
+  "relays": [
+    { "name": "GH-Proxy Org", "urlPrefix": "https://gh-proxy.org/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "Edgeone GH-Proxy", "urlPrefix": "https://edgeone.gh-proxy.org/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "Axisnow GH-Proxy", "urlPrefix": "https://axisnow.gh-proxy.org/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "V6 GH-Proxy", "urlPrefix": "https://v6.gh-proxy.org/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "CDN GH-Proxy", "urlPrefix": "https://cdn.gh-proxy.org/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "V4 GH-Proxy", "urlPrefix": "https://v4.gh-proxy.org/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "Edgeone GH-Proxy (com)", "urlPrefix": "https://edgeone.gh-proxy.com/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "CDN GH-Proxy (com)", "urlPrefix": "https://cdn.gh-proxy.com/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "HK GH-Proxy", "urlPrefix": "https://hk.gh-proxy.com/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "V6 GH-Proxy (com)", "urlPrefix": "https://v6.gh-proxy.com/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "GHProxy imciel", "urlPrefix": "https://ghproxy.imciel.com/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "FastGit", "urlPrefix": "https://fastgit.cc/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "GHProxy Link", "urlPrefix": "https://ghproxy.link/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "GitHub Ednovas", "urlPrefix": "https://github.ednovas.xyz/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "TVV Mirror", "urlPrefix": "https://tvv.tw/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "GH Monlor", "urlPrefix": "https://gh.monlor.com/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "GHProxy xzhouqd", "urlPrefix": "https://ghproxy.xzhouqd.com/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "Proxy Baguoyuyan", "urlPrefix": "https://proxy.baguoyuyan.com/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "Sina Dev", "urlPrefix": "https://sina.dev/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "kdns GH", "urlPrefix": "https://xsadwsd.kdns.fr/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "Git 820828", "urlPrefix": "https://git.820828.xyz/", "format": "{prefix}{url}", "enabled": true },
+    { "name": "Hub Ddayh", "urlPrefix": "https://hub.ddayh.com/", "format": "{prefix}{url}", "enabled": true }
+  ]
 }

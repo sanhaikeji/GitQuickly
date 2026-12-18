@@ -64,5 +64,7 @@ export interface AppSettings {
   theme: 'light' | 'dark' | 'system'
   /** GitHub Pages 中转目录，默认 https://sanhaikeji.github.io/GitQuickly */
   relayCatalogUrl: string
+  /** 镜像测速最大并发（全部站点同时测，完成一条推送一条） */
+  mirrorTestConcurrency: number
   customRelays: MirrorStation[]
 }

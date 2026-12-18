@@ -14,6 +14,7 @@ import { cn } from '@renderer/lib/utils'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
+import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
 import type { SpeedTestResult } from '../../../../shared/types'
 
 function fileNameFromUrl(url: string): string {
@@ -53,11 +54,17 @@ export function AddPage() {
       return
     }
     setTesting(true)
-    setStatus(t('gitquickly.add.testingMirrors'))
     setResults([])
+    const stations = await window.gitQuickly.listMirrors()
+    setStatus(t('gitquickly.add.testingProgress', { done: 0, total: stations.length }))
+    let done = 0
     try {
-      const list = await window.gitQuickly.testMirrors(u)
-      setResults(list)
+      const list = await window.gitQuickly.testMirrors(u, (item) => {
+        done += 1
+        setResults((prev) => appendMirrorSpeedResult(prev, item))
+        setStatus(t('gitquickly.add.testingProgress', { done, total: stations.length }))
+      })
+      setResults(sortMirrorSpeedResults(list))
       const best = list.find((r) => r.success)
       if (best) {
         setResolved(best.resolvedUrl)
@@ -152,7 +159,7 @@ export function AddPage() {
                 className="w-20"
                 type="number"
                 min={1}
-                max={64}
+                max={128}
                 value={threads}
                 onChange={(e) => setThreads(Number(e.target.value))}
               />

@@ -94,7 +94,7 @@ export function GitQuicklyDownloadsSettingsDialog({
               className="w-28"
               type="number"
               min={1}
-              max={64}
+              max={128}
               value={settings.defaultThreadCount}
               disabled={saving}
               onChange={(e) => void save({ defaultThreadCount: Number(e.target.value) })}

@@ -1,0 +1,299 @@
+{
+  "updatedAt": "2026-12-18T04:46:02.166Z",
+  "relays": [
+    {
+      "name": "GH-Proxy",
+      "urlPrefix": "https://gh-proxy.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "GH-Proxy Org",
+      "urlPrefix": "https://gh-proxy.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "Edgeone GH-Proxy",
+      "urlPrefix": "https://edgeone.gh-proxy.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "Axisnow GH-Proxy",
+      "urlPrefix": "https://axisnow.gh-proxy.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "V6 GH-Proxy",
+      "urlPrefix": "https://v6.gh-proxy.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "CDN GH-Proxy",
+      "urlPrefix": "https://cdn.gh-proxy.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "V4 GH-Proxy",
+      "urlPrefix": "https://v4.gh-proxy.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "Edgeone GH-Proxy (com)",
+      "urlPrefix": "https://edgeone.gh-proxy.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "CDN GH-Proxy (com)",
+      "urlPrefix": "https://cdn.gh-proxy.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "HK GH-Proxy",
+      "urlPrefix": "https://hk.gh-proxy.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "V6 GH-Proxy (com)",
+      "urlPrefix": "https://v6.gh-proxy.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "GHProxy imciel",
+      "urlPrefix": "https://ghproxy.imciel.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "FastGit",
+      "urlPrefix": "https://fastgit.cc/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "GHProxy Link",
+      "urlPrefix": "https://ghproxy.link/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "GitHub Ednovas",
+      "urlPrefix": "https://github.ednovas.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "TVV Mirror",
+      "urlPrefix": "https://tvv.tw/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "GH Monlor",
+      "urlPrefix": "https://gh.monlor.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "GHProxy xzhouqd",
+      "urlPrefix": "https://ghproxy.xzhouqd.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "Proxy Baguoyuyan",
+      "urlPrefix": "https://proxy.baguoyuyan.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "Sina Dev",
+      "urlPrefix": "https://sina.dev/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "kdns GH",
+      "urlPrefix": "https://xsadwsd.kdns.fr/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "Git 820828",
+      "urlPrefix": "https://git.820828.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "Hub Ddayh",
+      "urlPrefix": "https://hub.ddayh.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "GHProxy (net)",
+      "urlPrefix": "https://ghproxy.net/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "GitProxy API",
+      "urlPrefix": "https://api.gitproxy.dev/",
+      "format": "{prefix}{path}",
+      "enabled": true
+    },
+    {
+      "name": "GitHub Akams",
+      "urlPrefix": "https://github.akams.cn/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "HomeBoyC GHProxy",
+      "urlPrefix": "https://ghproxy.homeboyc.cn/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "Moeyy GH-Proxy",
+      "urlPrefix": "https://ghproxy.moeyy.cn/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "ghp.keleyaa.com",
+      "urlPrefix": "https://ghp.keleyaa.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "jiashu.1win.eu.org",
+      "urlPrefix": "https://jiashu.1win.eu.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gh.996986.xyz",
+      "urlPrefix": "https://gh.996986.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gp.871201.xyz",
+      "urlPrefix": "https://gp.871201.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "github.boringhex.top",
+      "urlPrefix": "https://github.boringhex.top/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "github.788787.xyz",
+      "urlPrefix": "https://github.788787.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "git.951959483.xyz",
+      "urlPrefix": "https://git.951959483.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "github.880824.xyz",
+      "urlPrefix": "https://github.880824.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "github.ihnic.com",
+      "urlPrefix": "https://github.ihnic.com/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gh.198962.xyz",
+      "urlPrefix": "https://gh.198962.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gh.404cafe.fun",
+      "urlPrefix": "https://gh.404cafe.fun/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gh-proxy.gdpicp.top",
+      "urlPrefix": "https://gh-proxy.gdpicp.top/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gh.shiina-rimo.cafe",
+      "urlPrefix": "https://gh.shiina-rimo.cafe/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "github.mlmle.cn",
+      "urlPrefix": "https://github.mlmle.cn/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "github.crdz.eu.org",
+      "urlPrefix": "https://github.crdz.eu.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "github.1ms.xx.kg",
+      "urlPrefix": "https://github.1ms.xx.kg/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gh.223456.xyz",
+      "urlPrefix": "https://gh.223456.xyz/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "getgit.love8yun.eu.org",
+      "urlPrefix": "https://getgit.love8yun.eu.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "ggg.clwap.dpdns.org",
+      "urlPrefix": "https://ggg.clwap.dpdns.org/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gh.linkseek.net.cn",
+      "urlPrefix": "https://gh.linkseek.net.cn/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    },
+    {
+      "name": "gitproxy.mrhjx.cn",
+      "urlPrefix": "https://gitproxy.mrhjx.cn/",
+      "format": "{prefix}{url}",
+      "enabled": true
+    }
+  ]
+}

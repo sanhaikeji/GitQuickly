@@ -14,6 +14,7 @@ import { cn } from '@renderer/lib/utils'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
 import type { SpeedTestResult } from '../../../../shared/types'
 
 export function GitQuicklyGithubPage() {
@@ -36,10 +37,22 @@ export function GitQuicklyGithubPage() {
     }
     setLoading(true)
     setPicked(null)
-    setStatus(t('gitquickly.github.testing'))
+    setResults([])
+    const stations = await window.gitQuickly.listMirrors()
+    setStatus(t('gitquickly.github.testingProgress', { done: 0, total: stations.length }))
+    let done = 0
     try {
-      const list = await window.gitQuickly.testMirrors(target)
-      setResults(list)
+      const list = await window.gitQuickly.testMirrors(target, (item) => {
+        done += 1
+        setResults((prev) => {
+          const next = appendMirrorSpeedResult(prev, item)
+          const bestSoFar = next.find((row) => row.success)
+          if (bestSoFar) setPicked(bestSoFar)
+          return next
+        })
+        setStatus(t('gitquickly.github.testingProgress', { done, total: stations.length }))
+      })
+      setResults(sortMirrorSpeedResults(list))
       const best = list.find((item) => item.success) ?? null
       setPicked(best)
       setStatus(

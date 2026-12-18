@@ -24,7 +24,9 @@ npm run dev
 
 公开目录：https://sanhaikeji.github.io/GitQuickly/
 
-GitHub Pages 是静态站，用户提交中转会打开带好内容的 Issue；`relay` 标签的 Issue 由 Action 写入 `docs/relays.json` 并重新部署。客户端测速合并：内置站 + 本机已保存 + Pages 上的 `relays.json`。
+GitHub Pages 是静态站，用户提交中转会打开带好内容的 Issue；`relay` 标签的 Issue 由 Action 写入 `docs/relays.json` 并重新部署。
+
+Electron 客户端对列表内中转**并发** `HEAD` 测速（默认同时打满最多 **128** 路，设置项 `mirrorTestConcurrency`；站数更少时全部一起发），完成一条刷新一条。列表来源：`electron/src/shared/builtin-mirrors.json`（`node scripts/gen-builtin-mirrors.mjs` 可扩充）+ 本机自定义 + Pages `relays.json`。
 
 ## WinUI
 
