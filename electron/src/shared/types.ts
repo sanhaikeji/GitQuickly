@@ -55,6 +55,36 @@ export interface DownloadTask {
   mirrorName?: string
 }
 
+export type ReleaseChannel = 'stable' | 'rc' | 'beta' | 'alpha'
+
+export interface GithubReleaseAsset {
+  id: number
+  name: string
+  size: number
+  contentType: string
+  downloadUrl: string
+}
+
+export interface GithubReleaseItem {
+  id: number
+  tagName: string
+  version: string
+  name: string
+  publishedAt: string | null
+  isPrerelease: boolean
+  channel: ReleaseChannel
+  releaseUrl: string
+  bodyPreview: string
+  assets: GithubReleaseAsset[]
+}
+
+export interface GithubReleaseCatalog {
+  owner: string
+  repo: string
+  fullName: string
+  releases: GithubReleaseItem[]
+}
+
 export type AppPage = 'tasks' | 'add' | 'mirrors' | 'settings'
 
 export interface AppSettings {

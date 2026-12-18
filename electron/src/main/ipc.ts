@@ -12,6 +12,7 @@ import {
   setMirrorPrefixEnabled,
 } from './services/mirror'
 import { loadSettings, saveSettings } from './services/settings'
+import { listGithubReleases } from './services/githubReleases'
 import { testAll } from './services/speedTest'
 
 let activeMirrorTest: AbortController | null = null
@@ -114,4 +115,11 @@ export function registerIpc(): void {
   ipcMain.handle('shell:showItem', (_e, filePath: string) => {
     shell.showItemInFolder(filePath)
   })
+  ipcMain.handle('shell:openExternal', (_e, url: string) => {
+    const target = String(url ?? '').trim()
+    if (!/^https?:\/\//i.test(target)) return
+    return shell.openExternal(target)
+  })
+
+  ipcMain.handle('github:listReleases', (_e, input: string) => listGithubReleases(input))
 }

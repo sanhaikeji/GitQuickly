@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.6] - 2026-12-18
+
+### Added
+- GitHub 加速页 **Release** Tab：输入仓库地址扫描 GitHub Release，版本卡片 + 附件选择（交互参考 yijian-mail 更新目录），支持加速下载、复制直链与打开发布页。
+- 设计说明：`docs/design/github-releases-catalog.md`。
+
 ## [1.1.5] - 2026-12-18
 
 ### Added

@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { AppSettings, DownloadTask, SpeedTestResult } from '../shared/types'
+import type { AppSettings, DownloadTask, GithubReleaseCatalog, SpeedTestResult } from '../shared/types'
 
 const eventHandlers = new Map<string, Map<(...args: unknown[]) => void, () => void>>()
 
@@ -55,6 +55,9 @@ const gitQuickly = {
 
   pickFolder: (defaultPath?: string) => ipcRenderer.invoke('dialog:pickFolder', defaultPath),
   showInFolder: (path: string) => ipcRenderer.invoke('shell:showItem', path),
+  openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
+  listGithubReleases: (input: string) =>
+    ipcRenderer.invoke('github:listReleases', input) as Promise<GithubReleaseCatalog>,
 }
 
 const motrix = {

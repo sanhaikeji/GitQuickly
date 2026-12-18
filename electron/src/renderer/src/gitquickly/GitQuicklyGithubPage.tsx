@@ -18,8 +18,9 @@ import { useNavigate } from 'react-router'
 import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
 import type { SpeedTestResult } from '../../../../shared/types'
 import { GitQuicklyGithubMirrorsTab } from './GitQuicklyGithubMirrorsTab'
+import { GitQuicklyGithubReleasesTab } from './GitQuicklyGithubReleasesTab'
 
-type GithubTab = 'speed' | 'mirrors'
+type GithubTab = 'speed' | 'mirrors' | 'releases'
 
 function ResultRow({
   result,
@@ -206,6 +207,7 @@ export function GitQuicklyGithubPage() {
           <TabsList variant="default" className="h-9">
             <TabsTrigger value="speed">{t('gitquickly.github.tabSpeed')}</TabsTrigger>
             <TabsTrigger value="mirrors">{t('gitquickly.github.tabMirrors')}</TabsTrigger>
+            <TabsTrigger value="releases">{t('gitquickly.github.tabReleases')}</TabsTrigger>
           </TabsList>
           <Button
             variant="outline"
@@ -339,6 +341,10 @@ export function GitQuicklyGithubPage() {
                     void loadPoolStats()
                   }}
                 />
+              </TabsContent>
+
+              <TabsContent value="releases" className="mt-0 data-[state=inactive]:hidden">
+                <GitQuicklyGithubReleasesTab />
               </TabsContent>
             </ScrollAreaContent>
           </ScrollAreaViewport>
