@@ -32,6 +32,8 @@ Chrome / Edge 扩展见 [`extension/`](extension/README.md)：在 GitHub 页将�
 
 Electron 客户端对列表内中转**并发** `HEAD` 测速（默认同时打满最多 **128** 路，设置项 `mirrorTestConcurrency`；站数更少时全部一起发），完成一条刷新一条。列表来源：`electron/src/shared/builtin-mirrors.json`（`node scripts/gen-builtin-mirrors.mjs` 可扩充）+ 本机自定义 + Pages `relays.json`。
 
+对外介绍文稿（掘金/知乎可直接粘贴）：[`docs/marketing/`](docs/marketing/README.md)。仓库 **Discussions → Announcements** 有 RC 说明与文稿索引。
+
 ## WinUI
 
 ```powershell
