@@ -1,6 +1,6 @@
 {
   "name": "gitquickly-electron",
-  "version": "1.2.0-rc.3",
+  "version": "1.2.0-rc.4",
   "description": "GitQuickly — Motrix UI shell for GitHub accelerated downloads",
   "main": "./out/main/index.js",
   "type": "module",
@@ -10,7 +10,7 @@
     "start": "electron-vite preview",
     "pack": "npm run build && electron-builder --dir",
     "dist": "npm run build && electron-builder",
-    "dist:win": "npm run build && electron-builder --win",
+    "dist:win": "npm run verify:pack && electron-builder --win",
     "dist:linux": "npm run build && electron-builder --linux AppImage deb",
     "verify:extension": "node ../scripts/verify-extension-crx.mjs",
     "verify:main": "node ../scripts/verify-main-bundle.mjs",
@@ -82,6 +82,7 @@
     },
     "nsis": {
       "oneClick": false,
+      "unicode": true,
       "allowToChangeInstallationDirectory": true,
       "artifactName": "GitQuickly-Setup-${version}-${arch}.${ext}",
       "shortcutName": "GitQuickly",

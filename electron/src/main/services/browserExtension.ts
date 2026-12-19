@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { existsSync } from 'node:fs'
 import type { ExtensionBindResult, ExtensionInstallInfo } from '../../shared/types'
+import { formatPathForDisplay } from '../path-format'
 
 const require = createRequire(import.meta.url)
 
@@ -30,7 +31,14 @@ export function getBundledExtensionDir(): string {
   if (app.isPackaged) {
     return path.join(process.resourcesPath, 'extension')
   }
-  return path.resolve(app.getAppPath(), '..', '..', 'extension')
+  const candidates = [
+    path.resolve(app.getAppPath(), '..', 'extension'),
+    path.resolve(app.getAppPath(), '..', '..', 'extension'),
+  ]
+  for (const dir of candidates) {
+    if (existsSync(path.join(dir, 'manifest.json'))) return dir
+  }
+  return candidates[0]
 }
 
 async function signingKeyPath(): Promise<string> {
@@ -78,8 +86,8 @@ async function packWithChromeCli(extDir: string, outCrx: string): Promise<boolea
       windowsHide: true,
       stdio: 'ignore',
     })
-    proc.on('error', reject)
-    proc.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`chrome pack exit ${code}`))))
+    proc.on('error', () => resolve())
+    proc.on('exit', () => resolve())
   })
 
   const produced = path.join(stageRoot, 'extension.crx')
@@ -143,7 +151,7 @@ export async function bindBrowserExtension(): Promise<ExtensionBindResult> {
   if (!existsSync(path.join(folderPath, 'manifest.json'))) {
     return {
       ok: false,
-      folderPath,
+      folderPath: formatPathForDisplay(folderPath),
       error: 'EXTENSION_NOT_FOUND',
     }
   }
@@ -158,11 +166,11 @@ export async function bindBrowserExtension(): Promise<ExtensionBindResult> {
       await packWithCrx3(folderPath, crxPath)
     }
     if (!existsSync(crxPath)) {
-      return { ok: false, folderPath, error: 'CRX_PACK_FAILED' }
+      return { ok: false, folderPath: formatPathForDisplay(folderPath), error: 'CRX_PACK_FAILED' }
     }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
-    return { ok: false, folderPath, error: msg }
+    return { ok: false, folderPath: formatPathForDisplay(folderPath), error: msg }
   }
 
   shell.showItemInFolder(crxPath)
@@ -170,8 +178,8 @@ export async function bindBrowserExtension(): Promise<ExtensionBindResult> {
 
   return {
     ok: true,
-    folderPath,
-    crxPath,
+    folderPath: formatPathForDisplay(folderPath),
+    crxPath: formatPathForDisplay(crxPath),
     extensionsPage,
   }
 }
@@ -180,5 +188,9 @@ export async function getExtensionInstallInfo(): Promise<ExtensionInstallInfo> {
   const folderPath = getBundledExtensionDir()
   const crxPath = path.join(app.getPath('userData'), 'extension', `GitQuickly-${app.getVersion()}.crx`)
   const hasSource = existsSync(path.join(folderPath, 'manifest.json'))
-  return { folderPath, crxPath, hasSource }
+  return {
+    folderPath: formatPathForDisplay(folderPath),
+    crxPath: formatPathForDisplay(crxPath),
+    hasSource,
+  }
 }

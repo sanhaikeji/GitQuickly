@@ -36,11 +36,6 @@ export function registerGitQuicklyProtocol(
   })
 
   if (app.isPackaged) {
-    const gotLock = app.requestSingleInstanceLock()
-    if (!gotLock) {
-      app.quit()
-      return
-    }
     app.on('second-instance', (_event, argv) => {
       const deep = argv.find((arg) => arg.startsWith(`${PROTOCOL}://`))
       if (deep) {

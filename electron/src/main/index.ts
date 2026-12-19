@@ -23,6 +23,11 @@ import { registerMotrixBridge } from './motrix-bridge'
 
 let mainWindow: BrowserWindow | null = null
 
+if (app.isPackaged && !app.requestSingleInstanceLock()) {
+  app.quit()
+  process.exit(0)
+}
+
 function resolvePreloadScript(): string {
   const dir = join(__dirname, '../preload')
   for (const name of ['index.mjs', 'index.js', 'preload.cjs']) {

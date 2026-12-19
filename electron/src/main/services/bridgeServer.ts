@@ -111,6 +111,17 @@ export function startBridgeServer(onOpen: OpenHandler, onOpenBatch?: OpenBatchHa
     sendJson(res, 404, { ok: false, error: 'not_found' })
   })
 
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(
+        `[GitQuickly] bridge port ${GITQUICKLY_BRIDGE_PORT} in use; extension bridge disabled for this process`,
+      )
+      server = null
+      return
+    }
+    console.error('[GitQuickly] bridge server error', err)
+  })
+
   server.listen(GITQUICKLY_BRIDGE_PORT, GITQUICKLY_BRIDGE_HOST)
 }
 

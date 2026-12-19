@@ -22,6 +22,7 @@ import {
   getAppUpdateSnapshot,
   installAppUpdate,
 } from './services/appUpdate'
+import { formatPathForDisplay } from './path-format'
 import { bindBrowserExtension, getExtensionInstallInfo } from './services/browserExtension'
 import { listGithubReleases } from './services/githubReleases'
 import { testAll } from './services/speedTest'
@@ -29,7 +30,13 @@ import { testAll } from './services/speedTest'
 let activeMirrorTest: AbortController | null = null
 
 export function registerIpc(): void {
-  ipcMain.handle('settings:get', () => loadSettings())
+  ipcMain.handle('settings:get', () => {
+    const settings = loadSettings()
+    return {
+      ...settings,
+      defaultDownloadFolder: formatPathForDisplay(settings.defaultDownloadFolder),
+    }
+  })
   ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => saveSettings(patch))
 
   ipcMain.handle('mirrors:list', () => listAllStations())
@@ -120,7 +127,8 @@ export function registerIpc(): void {
 
   ipcMain.handle('dialog:pickFolder', async (_e, defaultPath?: string) => {
     const result = await dialog.showOpenDialog({ defaultPath, properties: ['openDirectory'] })
-    return result.canceled ? null : result.filePaths[0] ?? null
+    const picked = result.canceled ? null : result.filePaths[0] ?? null
+    return picked ? formatPathForDisplay(picked) : null
   })
 
   ipcMain.handle('shell:showItem', (_e, filePath: string) => {

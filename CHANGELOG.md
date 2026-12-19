@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0-rc.4] - 2026-12-19
+
+### Fixed
+- Windows **路径显示/复制**：扩展目录、CRX、下载目录等经 `formatPathForDisplay` 统一为反斜杠。
+- 开发/预览下 **extension 目录定位**（不再错解析到仓库外）；Chrome 打包失败时回退 **crx3**。
+- **重复启动**时不再在 `app.quit()` 后仍监听桥接端口导致崩溃；NSIS 启用 **unicode**。
+- `dist:win` / CI 发布前强制 `verify:pack`，并上传 `latest.yml` + blockmap。
+
 ## [1.2.0-rc.3] - 2026-12-19
 
 ### Fixed

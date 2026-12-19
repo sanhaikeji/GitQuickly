@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitQuickly 浏览器助手",
-  "version": "1.2.0-rc.3",
+  "version": "1.2.0-rc.4",
   "description": "将 GitHub 链接一键发送到 GitQuickly 桌面端测速或下载。",
   "action": {
     "default_title": "GitQuickly",
