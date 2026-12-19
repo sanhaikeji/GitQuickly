@@ -29,6 +29,7 @@ node_modules/
 electron/node_modules/
 electron/out/
 electron/release/
+electron/.verify-crx/
 
 ## IDE
 .vs/

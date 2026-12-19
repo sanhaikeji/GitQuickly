@@ -115,6 +115,20 @@ export interface AppUpdateSnapshot {
   unsupportedReason?: 'dev' | 'portable' | 'platform'
 }
 
+export type ExtensionBindResult = {
+  ok: boolean
+  folderPath: string
+  crxPath?: string
+  extensionsPage?: 'chrome' | 'edge' | 'none'
+  error?: string
+}
+
+export type ExtensionInstallInfo = {
+  folderPath: string
+  crxPath: string
+  hasSource: boolean
+}
+
 export type AppPage = 'tasks' | 'add' | 'mirrors' | 'settings'
 
 export interface AppSettings {

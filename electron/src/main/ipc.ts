@@ -22,6 +22,7 @@ import {
   getAppUpdateSnapshot,
   installAppUpdate,
 } from './services/appUpdate'
+import { bindBrowserExtension, getExtensionInstallInfo } from './services/browserExtension'
 import { listGithubReleases } from './services/githubReleases'
 import { testAll } from './services/speedTest'
 
@@ -125,6 +126,7 @@ export function registerIpc(): void {
   ipcMain.handle('shell:showItem', (_e, filePath: string) => {
     shell.showItemInFolder(filePath)
   })
+  ipcMain.handle('shell:openPath', (_e, targetPath: string) => shell.openPath(targetPath))
   ipcMain.handle('shell:openExternal', (_e, url: string) => {
     const target = String(url ?? '').trim()
     if (!/^https?:\/\//i.test(target)) return
@@ -147,6 +149,8 @@ export function registerIpc(): void {
   ipcMain.handle('bridge:buildDeepLink', (_e, payload: { url: string; target: 'add' | 'github-speed' }) =>
     buildDeepLink(payload),
   )
+  ipcMain.handle('extension:bind', () => bindBrowserExtension())
+  ipcMain.handle('extension:info', () => getExtensionInstallInfo())
 
   ipcMain.on('update:subscribe', (event) => {
     const wc = event.sender

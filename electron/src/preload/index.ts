@@ -7,6 +7,8 @@ import type {
   BridgeBatchResult,
   BridgePendingOpen,
   DownloadTask,
+  ExtensionBindResult,
+  ExtensionInstallInfo,
   GithubReleaseCatalog,
   SpeedTestResult,
 } from '../shared/types'
@@ -65,6 +67,7 @@ const gitQuickly = {
 
   pickFolder: (defaultPath?: string) => ipcRenderer.invoke('dialog:pickFolder', defaultPath),
   showInFolder: (path: string) => ipcRenderer.invoke('shell:showItem', path),
+  openPath: (path: string) => ipcRenderer.invoke('shell:openPath', path) as Promise<string>,
   openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
   listGithubReleases: (input: string) =>
     ipcRenderer.invoke('github:listReleases', input) as Promise<GithubReleaseCatalog>,
@@ -79,6 +82,9 @@ const gitQuickly = {
     ipcRenderer.invoke('bridge:takePending') as Promise<BridgePendingOpen | null>,
   getBridgeInfo: () =>
     ipcRenderer.invoke('bridge:info') as Promise<{ origin: string; protocol: string }>,
+  getExtensionInstallInfo: () =>
+    ipcRenderer.invoke('extension:info') as Promise<ExtensionInstallInfo>,
+  bindBrowserExtension: () => ipcRenderer.invoke('extension:bind') as Promise<ExtensionBindResult>,
   buildBridgeDeepLink: (payload: BridgeOpenPayload) =>
     ipcRenderer.invoke('bridge:buildDeepLink', payload) as Promise<string>,
   subscribeBridgeOpen: (cb: (payload: BridgeOpenPayload) => void) => {

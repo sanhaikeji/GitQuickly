@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0-rc.2] - 2026-12-19
+
+### Added
+- **设置 → 浏览器插件**：「绑定并生成 CRX」一键打包内置扩展（Chrome CRX3 / `--pack-extension`），打开扩展管理页并定位安装文件；安装包 `extraResources` 自带 `extension/`。
+
 ## [1.2.0-rc.1] - 2026-12-19
 
 ### Added
