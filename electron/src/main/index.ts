@@ -13,7 +13,11 @@ function agentLogMain(
   if (!AGENT_DEBUG) return
   console.debug('[GitQuickly agent]', location, message, data, hypothesisId)
 }
+import { dispatchBridgeBatch, dispatchBridgeOpen, focusMainWindow } from './services/appNavigate'
+import { importGithubReleaseAssets } from './services/bridgeImport'
 import { initAppUpdater } from './services/appUpdate'
+import { startBridgeServer, stopBridgeServer } from './services/bridgeServer'
+import { registerGitQuicklyProtocol } from './services/deeplink'
 import { registerIpc } from './ipc'
 import { registerMotrixBridge } from './motrix-bridge'
 
@@ -75,9 +79,42 @@ function createWindow(): void {
   }
 }
 
+const onBridgeOpen = (payload: Parameters<typeof dispatchBridgeOpen>[1]) => {
+  dispatchBridgeOpen(mainWindow, payload)
+}
+
+const onBridgeBatch = (payload: { urls: string[]; releasePage?: string }) => {
+  focusMainWindow(mainWindow)
+  const total = payload.urls.length
+  dispatchBridgeBatch(mainWindow, {
+    queued: 0,
+    skipped: 0,
+    failed: 0,
+    testing: true,
+    total,
+    releasePage: payload.releasePage,
+  })
+
+  void importGithubReleaseAssets(payload.urls, (progress) => {
+    const win = mainWindow
+    if (win && !win.isDestroyed()) win.webContents.send('gq:bridgeBatchProgress', progress)
+  }).then(({ queued, skipped, failed }) => {
+    dispatchBridgeBatch(mainWindow, {
+      queued,
+      skipped,
+      failed,
+      testing: false,
+      total,
+      releasePage: payload.releasePage,
+    })
+  })
+}
+
 app.whenReady().then(() => {
   registerIpc()
   registerMotrixBridge()
+  registerGitQuicklyProtocol(() => mainWindow, onBridgeOpen)
+  startBridgeServer(onBridgeOpen, onBridgeBatch)
   createWindow()
   initAppUpdater(() => mainWindow)
 
@@ -88,4 +125,8 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
+})
+
+app.on('will-quit', () => {
+  stopBridgeServer()
 })

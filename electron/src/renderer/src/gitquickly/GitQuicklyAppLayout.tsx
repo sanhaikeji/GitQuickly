@@ -15,9 +15,40 @@ import { useIpcEvent } from '@renderer/hooks/use-ipc-event'
 import { Events } from '@shared/protocol/events'
 import { Outlet, useNavigate } from 'react-router'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from '@renderer/components/ui/toast'
 import { agentLog } from '../debug-agent-log'
 
 export function GitQuicklyAppLayout() {
+  const { t } = useTranslation()
+
+  useEffect(() => {
+    const unsubDone = window.gitQuickly.subscribeBridgeBatch((result) => {
+      if (result.testing) {
+        toast.add({
+          type: 'info',
+          title: t('gitquickly.extension.batchStarting', { total: result.total ?? 0 }),
+        })
+        return
+      }
+      if (result.queued > 0) {
+        const failed = result.failed ?? 0
+        toast.add({
+          type: failed > 0 ? 'warning' : 'success',
+          title: t('gitquickly.extension.batchQueued', { count: result.queued }),
+          description:
+            failed > 0 ? t('gitquickly.extension.batchSomeFailed', { count: failed }) : undefined,
+        })
+      } else {
+        toast.add({
+          type: 'info',
+          title: t('gitquickly.extension.batchEmpty'),
+        })
+      }
+    })
+    return unsubDone
+  }, [t])
+
   useEffect(() => {
     // #region agent log
     agentLog('GitQuicklyAppLayout.tsx:mount', 'app layout mounted', {}, 'C')

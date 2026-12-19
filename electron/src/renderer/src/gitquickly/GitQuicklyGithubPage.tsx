@@ -19,6 +19,7 @@ import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-s
 import type { SpeedTestResult } from '../../../../shared/types'
 import { GitQuicklyGithubMirrorsTab } from './GitQuicklyGithubMirrorsTab'
 import { GitQuicklyGithubReleasesTab } from './GitQuicklyGithubReleasesTab'
+import { useBridgeOpen } from './use-bridge-open'
 
 type GithubTab = 'speed' | 'mirrors' | 'releases'
 
@@ -78,6 +79,20 @@ export function GitQuicklyGithubPage() {
   useEffect(() => {
     void loadPoolStats()
   }, [loadPoolStats])
+
+  const onBridgeOpen = useCallback(
+    (payload: { url: string; target: string }) => {
+      if (payload.target !== 'github-speed' && payload.target !== 'add') return
+      setTab('speed')
+      setUrl(payload.url)
+      setStatus(t('gitquickly.github.bridgeReceived'))
+      if (payload.target === 'add') {
+        navigate('/add', { state: { url: payload.url, resolvedUrl: '', mirrorName: '' } })
+      }
+    },
+    [navigate, t],
+  )
+  useBridgeOpen(onBridgeOpen)
 
   const refreshCatalog = async () => {
     setRefreshingCatalog(true)

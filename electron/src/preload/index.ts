@@ -2,6 +2,10 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type {
   AppSettings,
   AppUpdateSnapshot,
+  BridgeOpenPayload,
+  BridgeBatchProgress,
+  BridgeBatchResult,
+  BridgePendingOpen,
   DownloadTask,
   GithubReleaseCatalog,
   SpeedTestResult,
@@ -71,6 +75,28 @@ const gitQuickly = {
   downloadAppUpdate: () => ipcRenderer.invoke('update:download') as Promise<AppUpdateSnapshot>,
   installAppUpdate: () => ipcRenderer.invoke('update:install'),
   cancelAppUpdateDownload: () => ipcRenderer.invoke('update:cancelDownload'),
+  takePendingBridgeOpen: () =>
+    ipcRenderer.invoke('bridge:takePending') as Promise<BridgePendingOpen | null>,
+  getBridgeInfo: () =>
+    ipcRenderer.invoke('bridge:info') as Promise<{ origin: string; protocol: string }>,
+  buildBridgeDeepLink: (payload: BridgeOpenPayload) =>
+    ipcRenderer.invoke('bridge:buildDeepLink', payload) as Promise<string>,
+  subscribeBridgeOpen: (cb: (payload: BridgeOpenPayload) => void) => {
+    const handler = (_: unknown, payload: BridgeOpenPayload) => cb(payload)
+    ipcRenderer.on('gq:bridgeOpen', handler)
+    return () => ipcRenderer.removeListener('gq:bridgeOpen', handler)
+  },
+  subscribeBridgeBatch: (cb: (result: BridgeBatchResult) => void) => {
+    const handler = (_: unknown, result: BridgeBatchResult) => cb(result)
+    ipcRenderer.on('gq:bridgeBatch', handler)
+    return () => ipcRenderer.removeListener('gq:bridgeBatch', handler)
+  },
+  subscribeBridgeBatchProgress: (cb: (progress: BridgeBatchProgress) => void) => {
+    const handler = (_: unknown, progress: BridgeBatchProgress) => cb(progress)
+    ipcRenderer.on('gq:bridgeBatchProgress', handler)
+    return () => ipcRenderer.removeListener('gq:bridgeBatchProgress', handler)
+  },
+
   subscribeAppUpdate: (cb: (snap: AppUpdateSnapshot) => void) => {
     const handler = (_: unknown, snap: AppUpdateSnapshot) => cb(snap)
     ipcRenderer.on('update:state', handler)

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { GitQuicklyAboutDialog } from './GitQuicklyAboutDialog'
 import { GitQuicklyAppUpdateDialog } from './GitQuicklyAppUpdateDialog'
+import { GitQuicklyBrowserExtensionDialog } from './GitQuicklyBrowserExtensionDialog'
 import { GitQuicklyDownloadsSettingsDialog } from './GitQuicklyDownloadsSettingsDialog'
 import { GitQuicklyLogo } from './GitQuicklyLogo'
 
@@ -22,12 +23,31 @@ const updateCard = downloadsMeta
     }
   : null
 
+const extensionCard = SETTINGS_CARDS.find((c) => c.id === 'integration')
+  ? {
+      id: 'extension' as const,
+      labelKey: 'settings.cards.extension.title',
+      descKey: 'settings.cards.extension.desc',
+      icon: SETTINGS_CARDS.find((c) => c.id === 'integration')!.icon,
+      Dialog: GitQuicklyBrowserExtensionDialog,
+    }
+  : downloadsMeta
+    ? {
+        id: 'extension' as const,
+        labelKey: 'settings.cards.extension.title',
+        descKey: 'settings.cards.extension.desc',
+        icon: downloadsMeta.icon,
+        Dialog: GitQuicklyBrowserExtensionDialog,
+      }
+    : null
+
 const GITQUICKLY_SETTINGS_CARDS = [
   SETTINGS_CARDS.find((c) => c.id === 'appearance')!,
   downloadsMeta
     ? { ...downloadsMeta, Dialog: GitQuicklyDownloadsSettingsDialog }
     : null,
   updateCard,
+  extensionCard,
   aboutMeta
     ? {
         ...aboutMeta,

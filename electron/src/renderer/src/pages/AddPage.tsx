@@ -11,7 +11,8 @@ import {
 } from '@renderer/components/ui/input-group'
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from '@renderer/components/ui/scroll-area'
 import { cn } from '@renderer/lib/utils'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useBridgeOpen } from '../gitquickly/use-bridge-open'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
@@ -47,6 +48,15 @@ export function AddPage() {
       setThreads(s.defaultThreadCount)
     })
   }, [])
+
+  const onBridgeOpen = useCallback((payload: { url: string }) => {
+    setUrl(payload.url)
+    setResolved('')
+    setMirrorName('')
+    setFileName(fileNameFromUrl(payload.url))
+    setStatus('')
+  }, [])
+  useBridgeOpen(onBridgeOpen)
 
   const runTest = async () => {
     const u = url.trim()

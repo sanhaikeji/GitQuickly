@@ -1,4 +1,7 @@
 import { app, dialog, ipcMain, shell } from 'electron'
+import { GITQUICKLY_BRIDGE_ORIGIN } from '../shared/bridge'
+import { buildDeepLink } from './services/deeplink'
+import { takePendingBridgeOpen } from './services/bridgeServer'
 import type { AppSettings } from '../shared/types'
 import { downloadManager } from './services/downloadManager'
 import {
@@ -136,6 +139,15 @@ export function registerIpc(): void {
   ipcMain.handle('update:download', () => downloadAppUpdate())
   ipcMain.handle('update:install', () => installAppUpdate())
   ipcMain.handle('update:cancelDownload', () => cancelAppUpdateDownload())
+  ipcMain.handle('bridge:takePending', () => takePendingBridgeOpen())
+  ipcMain.handle('bridge:info', () => ({
+    origin: GITQUICKLY_BRIDGE_ORIGIN,
+    protocol: 'gitquickly',
+  }))
+  ipcMain.handle('bridge:buildDeepLink', (_e, payload: { url: string; target: 'add' | 'github-speed' }) =>
+    buildDeepLink(payload),
+  )
+
   ipcMain.on('update:subscribe', (event) => {
     const wc = event.sender
     wc.send('update:state', getAppUpdateSnapshot())

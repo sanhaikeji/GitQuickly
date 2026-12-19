@@ -26,6 +26,10 @@ npm run dev
 
 GitHub Pages 是静态站，用户提交中转会打开带好内容的 Issue；`relay` 标签的 Issue 由 Action 写入 `docs/relays.json` 并重新部署。
 
+## 浏览器配套插件（1.2.0）
+
+Chrome / Edge 扩展见 [`extension/`](extension/README.md)：在 GitHub 页将链接发往桌面端测速或新建下载。桌面端监听 `127.0.0.1:39231`，并注册 `gitquickly://` 协议。设计说明：[`docs/design/1.2.0-feature-design.md`](docs/design/1.2.0-feature-design.md)。
+
 Electron 客户端对列表内中转**并发** `HEAD` 测速（默认同时打满最多 **128** 路，设置项 `mirrorTestConcurrency`；站数更少时全部一起发），完成一条刷新一条。列表来源：`electron/src/shared/builtin-mirrors.json`（`node scripts/gen-builtin-mirrors.mjs` 可扩充）+ 本机自定义 + Pages `relays.json`。
 
 ## WinUI
