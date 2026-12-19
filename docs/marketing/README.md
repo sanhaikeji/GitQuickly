@@ -8,6 +8,8 @@
 | 2 | [02-mirror-head-speed-test.md](./02-mirror-head-speed-test.md) | 技术信任（测速原理） | 文稿就绪，建议 +5～7 天 |
 | 3 | [03-not-motrix-what-is-gitquickly.md](./03-not-motrix-what-is-gitquickly.md) | 定位澄清 + 1.2.0-rc | 文稿就绪，与 #2 同周或紧随其后 |
 
+GitHub 侧公告：<https://github.com/sanhaikeji/GitQuickly/discussions/3>
+
 ## 发布前 checklist
 
 - [ ] 每篇文末 **下载链接** 换成当前 Release：<https://github.com/sanhaikeji/GitQuickly/releases/latest>
