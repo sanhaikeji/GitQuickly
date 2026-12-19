@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0-rc.3] - 2026-12-19
+
+### Fixed
+- **安装后无法启动**：主进程对 `electron-updater` 改用 `createRequire` 加载（修复 ESM 下 `Named export 'autoUpdater' not found`）。
+
+### Added
+- 发布前校验：`npm run verify:pack`（主进程 bundle 检查 + CRX 打包）；本地已对 `win-unpacked` 做过启动冒烟测试。
+
 ## [1.2.0-rc.2] - 2026-12-19
 
 ### Added

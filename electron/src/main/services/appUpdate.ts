@@ -1,5 +1,8 @@
 import { app, type BrowserWindow } from 'electron'
-import { autoUpdater, type UpdateInfo } from 'electron-updater'
+import type { UpdateInfo } from 'electron-updater'
+import { loadElectronUpdater } from '../load-cjs'
+
+const { autoUpdater } = loadElectronUpdater()
 import { spawn } from 'node:child_process'
 import { createWriteStream } from 'node:fs'
 import { mkdir, unlink } from 'node:fs/promises'

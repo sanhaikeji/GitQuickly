@@ -1,6 +1,6 @@
 {
   "name": "gitquickly-electron",
-  "version": "1.2.0-rc.2",
+  "version": "1.2.0-rc.3",
   "description": "GitQuickly — Motrix UI shell for GitHub accelerated downloads",
   "main": "./out/main/index.js",
   "type": "module",
@@ -12,7 +12,9 @@
     "dist": "npm run build && electron-builder",
     "dist:win": "npm run build && electron-builder --win",
     "dist:linux": "npm run build && electron-builder --linux AppImage deb",
-    "verify:extension": "node ../scripts/verify-extension-crx.mjs"
+    "verify:extension": "node ../scripts/verify-extension-crx.mjs",
+    "verify:main": "node ../scripts/verify-main-bundle.mjs",
+    "verify:pack": "npm run build && npm run verify:main && npm run verify:extension"
   },
   "author": "sanhaikeji",
   "homepage": "https://github.com/sanhaikeji/GitQuickly",
