@@ -1,6 +1,8 @@
 # GitQuickly 发布路线图（1.0.7 → 1.3.0）
 
-当前基线：**1.2.0-rc.4**。目标：**24 次发布**后到达 **1.3.0**。
+当前基线：**1.2.0-rc.5**。目标：**24 次发布**后到达 **1.3.0**。
+
+自动化：推送 `v*` tag → `release-electron.yml`；日常用 `node scripts/gitquickly-release.mjs`（见 `docs/DEVELOPMENT.md`）。
 
 ## 发布流程（每次）
 

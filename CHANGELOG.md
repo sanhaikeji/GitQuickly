@@ -2,11 +2,15 @@
 
 ## [Unreleased]
 
+## [1.2.0-rc.5] - 2026-12-30
+
 ### Added
+- 发布 CLI：`node scripts/gitquickly-release.mjs`（校验版本、测试、打包、打 tag）；推送 `v*` tag 时 **Release Electron** Actions 自动上传 Windows + Linux 安装包。
 - 下载完成后核对文件大小；若链接是 GitHub Release 附件且官方 API 提供 SHA-256，则向 GitHub（非镜像）校验，失败时给出明确错误。
 - 当前镜像失败时自动改用测速结果中的下一个镜像。
 - 镜像排序在延迟探测之后，对领先候选做短时下载抽样，按实际速度排序。
 - 浏览器扩展补齐 16/32/48/128 图标（由现有应用图标导出）。
+- 面向用户的 README 中文说明；开发细节移至 `docs/DEVELOPMENT.md`。
 
 ### Fixed
 - `HEAD` 探测失败不再单独中止下载。
