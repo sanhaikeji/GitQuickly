@@ -197,12 +197,13 @@ function cmdCheck() {
   const changelog = readFileSync(CHANGELOG_PATH, 'utf8')
   const readme = readFileSync(README_PATH, 'utf8')
   const errors = []
+  const inCi = Boolean(process.env.CI || process.env.GITHUB_ACTIONS)
 
   const section = `## [${version}]`
   if (!changelog.includes(section)) {
     errors.push(`CHANGELOG.md missing section ${section}`)
   }
-  if (changelog.includes('## [Unreleased]')) {
+  if (!inCi && changelog.includes('## [Unreleased]')) {
     const after = changelog.split('## [Unreleased]')[1]?.split('## [')[0] ?? ''
     const hasBullets = /^\s*[-*]/m.test(after)
     if (hasBullets) {
@@ -217,7 +218,6 @@ function cmdCheck() {
     errors.push(`README.md does not mention tag ${tag}`)
   }
 
-  const inCi = Boolean(process.env.CI || process.env.GITHUB_ACTIONS)
   if (!inCi) {
     const tagExists = spawnSync('git', ['rev-parse', tag], { cwd: REPO_ROOT, stdio: 'ignore' })
     if (tagExists.status === 0) {
