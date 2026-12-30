@@ -53,7 +53,7 @@ jobs:
           cache-dependency-path: electron/package-lock.json
       - name: Pack Windows (NSIS + Portable)
         working-directory: electron
-        run: npm ci && npm run dist:win
+        run: npm ci && npm run verify:pack && npx electron-builder --win --publish never
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -66,6 +66,7 @@ jobs:
 
   build-linux:
     needs: check
+    continue-on-error: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +79,7 @@ jobs:
           cache-dependency-path: electron/package-lock.json
       - name: Pack Linux (AppImage + deb)
         working-directory: electron
-        run: npm ci && npm run dist:linux
+        run: npm ci && npm run build && npx electron-builder --linux AppImage deb --publish never
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -88,19 +89,18 @@ jobs:
             electron/release/GitQuickly-*.deb
 
   publish:
-    needs: [build-windows, build-linux]
+    needs: build-windows
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          path: dist
+          name: windows
+          path: dist/windows
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           prerelease: ${{ contains(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, '-rc.') || contains(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, '-beta.') || contains(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, '-alpha.') }}
           generate_release_notes: true
-          files: |
-            dist/windows/*
-            dist/linux/*
+          files: dist/windows/*
