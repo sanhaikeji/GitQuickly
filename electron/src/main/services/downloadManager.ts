@@ -228,6 +228,12 @@ export class DownloadManager {
         },
         controller.signal,
       )
+      if (controller.signal.aborted || task.status === 'paused' || task.status === 'canceled') {
+        if (task.status !== 'canceled') {
+          task.status = 'paused'
+          task.statusMessage = '已暂停'
+        }
+      }
     } catch (e) {
       if (controller.signal.aborted) {
         if (task.status !== 'canceled') {
@@ -237,7 +243,13 @@ export class DownloadManager {
       } else {
         const message = e instanceof Error ? e.message : String(e)
         await this.fillFallbacks(task)
-        if (this.switchToNextMirror(task, message)) {
+        const current = this.byId(id)
+        if (!current || current.status === 'paused' || current.status === 'canceled' || controller.signal.aborted) {
+          if (current && current.status !== 'canceled') {
+            current.status = 'paused'
+            current.statusMessage = current.statusMessage || '已暂停'
+          }
+        } else if (this.switchToNextMirror(task, message)) {
           this.persist()
           this.emit()
         } else {

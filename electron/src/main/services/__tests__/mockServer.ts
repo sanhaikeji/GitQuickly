@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { AddressInfo } from 'node:net'
 
@@ -14,12 +15,14 @@ export async function startMockServer(handler: MockRoute): Promise<{
 }> {
   const server = createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1')
-    Promise.resolve(handler(req, res, url)).catch((error) => {
-      if (!res.headersSent) {
-        res.statusCode = 500
-        res.end(String(error))
-      }
-    })
+    Promise.resolve()
+      .then(() => handler(req, res, url))
+      .catch((error) => {
+        if (!res.headersSent) {
+          res.statusCode = 500
+          res.end(String(error))
+        }
+      })
   })
 
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))

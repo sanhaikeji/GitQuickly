@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { after, before, describe, it } from 'node:test'
 import type { DownloadTask } from '../../../shared/types'
 import { downloadTask, DownloadVerifyError } from '../download'
@@ -45,6 +46,9 @@ describe('downloadTask', () => {
     const server = await startMockServer((req, res, url) => {
       if (url.pathname.startsWith('/repos/')) {
         githubApiHits += 1
+        if (url.pathname.includes('/hang/')) {
+          return true
+        }
         const digestValue =
           url.pathname.includes('/mismatch/') ? `sha256:${'0'.repeat(64)}` : `sha256:${digest}`
         res.setHeader('Content-Type', 'application/json')
@@ -69,6 +73,26 @@ describe('downloadTask', () => {
         return true
       }
       if (url.pathname === '/ok/payload.bin') {
+        sendBuffer(req, res, payload)
+        return true
+      }
+      if (url.pathname === '/gzip/payload.bin') {
+        const gz = gzipSync(payload)
+        if ((req.method || 'GET') === 'HEAD') {
+          res.statusCode = 200
+          res.setHeader('Content-Length', String(gz.length))
+          res.setHeader('Content-Encoding', 'gzip')
+          res.setHeader('Accept-Ranges', 'none')
+          res.end()
+          return true
+        }
+        res.statusCode = 200
+        res.setHeader('Content-Length', String(gz.length))
+        res.setHeader('Content-Encoding', 'gzip')
+        res.end(gz)
+        return true
+      }
+      if (url.pathname === '/hang-digest/payload.bin') {
         sendBuffer(req, res, payload)
         return true
       }
@@ -151,6 +175,37 @@ describe('downloadTask', () => {
       assert.ok(githubApiHits >= 1)
       assert.equal(fileHitsFromGithubHost, 0)
       assert.deepEqual(readFileSync(task.savePath), payload)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('accepts a decoded gzip body when Content-Length is the compressed size', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gq-dl-'))
+    try {
+      const task = makeTask(dir, `${origin}/gzip/payload.bin`, `${origin}/gzip/payload.bin`, 1)
+      await downloadTask(task, () => undefined, new AbortController().signal)
+      assert.equal(task.status, 'completed')
+      assert.deepEqual(readFileSync(task.savePath), payload)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('does not mark a task completed when aborted during digest lookup', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gq-dl-'))
+    try {
+      const originalUrl = 'https://github.com/demo/hang/releases/download/v1.0.0/payload.bin'
+      const task = makeTask(dir, `${origin}/hang-digest/payload.bin`, originalUrl, 1)
+      const controller = new AbortController()
+      const pending = downloadTask(task, () => undefined, controller.signal)
+      await new Promise((resolve) => setTimeout(resolve, 80))
+      controller.abort()
+      await assert.rejects(pending, (error: unknown) => {
+        assert.ok(error instanceof Error)
+        return true
+      })
+      assert.notEqual(task.status, 'completed')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

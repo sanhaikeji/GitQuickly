@@ -43,20 +43,36 @@ function parseSha256Digest(digest: unknown): string | null {
   return match ? match[1].toLowerCase() : null
 }
 
+const DIGEST_TIMEOUT_MS = 8000
+
+function abortError(): Error {
+  const error = new Error('已取消')
+  error.name = 'AbortError'
+  return error
+}
+
 /**
  * Fetch the official SHA-256 for a GitHub Release asset from api.github.com.
  * Returns null when the URL is not a release asset, GitHub has no digest, or the API call fails.
+ * Throws AbortError when the caller aborts.
  */
 export async function fetchOfficialReleaseSha256(
   originalUrl: string,
   fetchFn: typeof fetch = fetch,
+  signal?: AbortSignal,
 ): Promise<string | null> {
   const parsed = parseGithubReleaseAssetUrl(originalUrl)
   if (!parsed) return null
+  if (signal?.aborted) throw abortError()
 
   const apiUrl =
     `${githubApiBase()}/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}` +
     `/releases/tags/${encodeURIComponent(parsed.tag)}`
+
+  const timeout = new AbortController()
+  const timer = setTimeout(() => timeout.abort(), DIGEST_TIMEOUT_MS)
+  const onParentAbort = (): void => timeout.abort()
+  signal?.addEventListener('abort', onParentAbort)
 
   try {
     const response = await fetchFn(apiUrl, {
@@ -64,6 +80,7 @@ export async function fetchOfficialReleaseSha256(
         Accept: 'application/vnd.github+json',
         'User-Agent': USER_AGENT,
       },
+      signal: timeout.signal,
     })
     if (!response.ok) return null
     const body = (await response.json()) as {
@@ -71,7 +88,11 @@ export async function fetchOfficialReleaseSha256(
     }
     const asset = (body.assets ?? []).find((item) => item.name === parsed.fileName)
     return parseSha256Digest(asset?.digest)
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw abortError()
     return null
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', onParentAbort)
   }
 }
