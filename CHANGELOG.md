@@ -2,9 +2,6 @@
 
 ## [Unreleased]
 
-### Fixed
-- 发布 CLI 的 `check` 在 GitHub Actions（tag 已存在）下不再误报失败；Release workflow 支持 `workflow_dispatch` 按 tag 重跑。
-
 ## [1.2.0-rc.5] - 2026-12-30
 
 ### Added
@@ -16,6 +13,7 @@
 - 面向用户的 README 中文说明；开发细节移至 `docs/DEVELOPMENT.md`。
 
 ### Fixed
+- 发布 CLI 的 `check` 在 GitHub Actions（tag 已存在）下不再误报失败；Release workflow 支持 `workflow_dispatch` 按 tag 重跑。
 - `HEAD` 探测失败不再单独中止下载。
 - 镜像忽略 `Range`、对分段请求返回整文件时，改为单连接下载，避免写出损坏文件。
 - 主进程改用运行时自带的 `fetch`，避免 Electron 自带 Node 无法加载 `undici` 8（需要 Node ≥ 22.19）导致启动失败。
