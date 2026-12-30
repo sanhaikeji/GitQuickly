@@ -15,7 +15,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { useBridgeOpen } from '../gitquickly/use-bridge-open'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
-import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
+import {
+  appendMirrorSpeedResult,
+  fallbackMirrorsFromResults,
+  formatMirrorSpeedLabel,
+  sortMirrorSpeedResults,
+} from '../lib/mirror-speed-test'
 import type { SpeedTestResult } from '../../../../shared/types'
 
 function fileNameFromUrl(url: string): string {
@@ -28,7 +33,12 @@ export function AddPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
-  const preset = location.state as { url?: string; resolvedUrl?: string; mirrorName?: string } | null
+  const preset = location.state as {
+    url?: string
+    resolvedUrl?: string
+    mirrorName?: string
+    fallbackMirrors?: { resolvedUrl: string; name: string }[]
+  } | null
   const [url, setUrl] = useState(preset?.url ?? '')
   const [resolved, setResolved] = useState(preset?.resolvedUrl ?? '')
   const [mirrorName, setMirrorName] = useState(preset?.mirrorName ?? '')
@@ -39,6 +49,7 @@ export function AddPage() {
   const [threads, setThreads] = useState(4)
   const [status, setStatus] = useState('')
   const [results, setResults] = useState<SpeedTestResult[]>([])
+  const [fallbackMirrors, setFallbackMirrors] = useState(preset?.fallbackMirrors ?? [])
   const [testing, setTesting] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
@@ -80,8 +91,14 @@ export function AddPage() {
       if (best) {
         setResolved(best.resolvedUrl)
         setMirrorName(best.station.name)
+        setFallbackMirrors(fallbackMirrorsFromResults(list))
         setFileName(fileNameFromUrl(best.resolvedUrl))
-        setStatus(t('gitquickly.add.best', { name: best.station.name, ms: best.latencyMs.toFixed(1) }))
+        setStatus(
+          t('gitquickly.add.best', {
+            name: best.station.name,
+            detail: formatMirrorSpeedLabel(best),
+          }),
+        )
       } else {
         setStatus(t('gitquickly.add.allFailed'))
       }
@@ -95,6 +112,7 @@ export function AddPage() {
   const pick = (r: SpeedTestResult) => {
     setResolved(r.resolvedUrl)
     setMirrorName(r.station.name)
+    setFallbackMirrors(fallbackMirrorsFromResults(results))
     setFileName(fileNameFromUrl(r.resolvedUrl))
   }
 
@@ -112,6 +130,7 @@ export function AddPage() {
         saveFolder: folder.trim(),
         threadCount: threads,
         mirrorName: mirrorName.trim() || undefined,
+        fallbackMirrors,
       })
       navigate('/downloads/all')
     } finally {
@@ -193,7 +212,7 @@ export function AddPage() {
                       <div className="text-xs text-muted-foreground">{r.station.urlPrefix}</div>
                     </span>
                     <span className={r.success ? 'text-sky-400' : 'text-red-400'}>
-                      {r.success ? `${r.latencyMs.toFixed(1)} ms` : r.error}
+                      {formatMirrorSpeedLabel(r)}
                     </span>
                   </button>
                 ))}

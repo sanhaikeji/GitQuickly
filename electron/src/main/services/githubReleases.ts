@@ -1,4 +1,3 @@
-import { fetch } from 'undici'
 import type { GithubReleaseCatalog, GithubReleaseItem, ReleaseChannel } from '../../shared/types'
 
 const GITHUB_API = 'https://api.github.com'

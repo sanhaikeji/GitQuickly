@@ -1,16 +1,12 @@
-import { Agent, fetch as undiciFetch } from 'undici'
 import type { MirrorStation, SpeedTestResult } from '../../shared/types'
 import { buildMirrorUrl } from './mirror'
 import { loadSettings } from './settings'
 
 const DEFAULT_TEST_CONCURRENCY = 128
 const DEFAULT_TIMEOUT_MS = 12_000
-
-const speedTestAgent = new Agent({
-  connect: { timeout: 60_000 },
-  connections: 256,
-  pipelining: 1,
-})
+const THROUGHPUT_CANDIDATES = 5
+const THROUGHPUT_SAMPLE_BYTES = 256 * 1024
+const THROUGHPUT_SAMPLE_MS = 2500
 
 function testTimeoutMs(): number {
   const settings = loadSettings()
@@ -21,6 +17,11 @@ function testTimeoutMs(): number {
 export function sortSpeedTestResults(results: SpeedTestResult[]): SpeedTestResult[] {
   return [...results].sort((a, b) => {
     if (a.success !== b.success) return a.success ? -1 : 1
+    const aRate = a.throughputBps ?? 0
+    const bRate = b.throughputBps ?? 0
+    if (aRate > 0 || bRate > 0) {
+      if (aRate !== bRate) return bRate - aRate
+    }
     return a.latencyMs - b.latencyMs
   })
 }
@@ -55,6 +56,9 @@ export async function testAll(
   }
 
   await Promise.all(Array.from({ length: concurrency }, () => worker()))
+  if (!signal?.aborted) {
+    await sampleTopThroughput(results, signal)
+  }
   return sortSpeedTestResults(results)
 }
 
@@ -71,13 +75,71 @@ async function probe(
 ): Promise<{ ok: boolean; status: number }> {
   const headers: Record<string, string> = { 'User-Agent': 'GitQuickly-Electron/1.1' }
   if (method === 'GET') headers.Range = 'bytes=0-0'
-  const response = await undiciFetch(resolvedUrl, {
+  const response = await fetch(resolvedUrl, {
     method,
     signal,
     headers,
-    dispatcher: speedTestAgent,
   })
-  return { ok: response.ok, status: response.status }
+  try {
+    await response.body?.cancel()
+  } catch {
+    /* ignore */
+  }
+  return { ok: response.ok || response.status === 206, status: response.status }
+}
+
+async function sampleThroughput(resolvedUrl: string, parentSignal?: AbortSignal): Promise<number> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), THROUGHPUT_SAMPLE_MS)
+  const onParentAbort = (): void => controller.abort()
+  parentSignal?.addEventListener('abort', onParentAbort)
+  const start = performance.now()
+  let received = 0
+
+  try {
+    const response = await fetch(resolvedUrl, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'GitQuickly-Electron/1.2',
+        Range: `bytes=0-${THROUGHPUT_SAMPLE_BYTES - 1}`,
+      },
+    })
+    if (!response.ok && response.status !== 206) return 0
+    if (!response.body) return 0
+    const reader = response.body.getReader()
+    try {
+      while (received < THROUGHPUT_SAMPLE_BYTES) {
+        const { done, value } = await reader.read()
+        if (done) break
+        received += value.byteLength
+      }
+    } finally {
+      try {
+        await reader.cancel()
+      } catch {
+        /* ignore */
+      }
+    }
+  } catch {
+    if (received <= 0) return 0
+  } finally {
+    clearTimeout(timer)
+    parentSignal?.removeEventListener('abort', onParentAbort)
+  }
+
+  const seconds = Math.max(0.001, (performance.now() - start) / 1000)
+  return received / seconds
+}
+
+async function sampleTopThroughput(results: SpeedTestResult[], signal?: AbortSignal): Promise<void> {
+  const top = sortSpeedTestResults(results.filter((item) => item.success)).slice(0, THROUGHPUT_CANDIDATES)
+  await Promise.all(
+    top.map(async (item) => {
+      if (signal?.aborted) return
+      item.throughputBps = await sampleThroughput(item.resolvedUrl, signal)
+    }),
+  )
 }
 
 export async function testSingle(

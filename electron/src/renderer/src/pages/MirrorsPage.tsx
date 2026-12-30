@@ -1,7 +1,7 @@
 import { PanelShell } from '@renderer/components/desktop-kit/panel/panel-shell'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
-import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
+import { appendMirrorSpeedResult, formatMirrorSpeedLabel, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
 import { useState } from 'react'
 import type { SpeedTestResult } from '../../../../shared/types'
 
@@ -29,7 +29,7 @@ export function MirrorsPage() {
       })
       setResults(sortMirrorSpeedResults(list))
       const best = list.find((r) => r.success)
-      setStatus(best ? `最佳 ${best.station.name} · ${best.latencyMs.toFixed(1)} ms` : '全部失败')
+      setStatus(best ? `最佳 ${best.station.name} · ${formatMirrorSpeedLabel(best)}` : '全部失败')
     } finally {
       setLoading(false)
     }
@@ -54,7 +54,7 @@ export function MirrorsPage() {
                 <strong>{r.station.name}</strong>
                 <div className="break-all text-xs text-muted-foreground">{r.resolvedUrl}</div>
               </span>
-              <span className="shrink-0">{r.success ? `${r.latencyMs.toFixed(1)} ms` : r.error}</span>
+              <span className="shrink-0">{formatMirrorSpeedLabel(r)}</span>
             </div>
           ))}
         </div>

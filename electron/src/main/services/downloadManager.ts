@@ -1,11 +1,27 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { DownloadTask } from '../../shared/types'
+import type { DownloadTask, MirrorFallback } from '../../shared/types'
 import { downloadTask } from './download'
+import { listAllStations } from './mirror'
 import { getDataDir, loadSettings } from './settings'
+import { testAll } from './speedTest'
 
 type Listener = (tasks: DownloadTask[]) => void
+
+const MAX_MIRROR_ATTEMPTS = 6
+
+function uniqueFallbacks(items: MirrorFallback[] | undefined, currentUrl: string): MirrorFallback[] {
+  const seen = new Set<string>([currentUrl])
+  const out: MirrorFallback[] = []
+  for (const item of items ?? []) {
+    const url = item.resolvedUrl?.trim()
+    if (!url || seen.has(url)) continue
+    seen.add(url)
+    out.push({ resolvedUrl: url, name: item.name?.trim() || url })
+  }
+  return out
+}
 
 export class DownloadManager {
   private tasks: DownloadTask[] = []
@@ -33,7 +49,12 @@ export class DownloadManager {
   }
 
   snapshot(): DownloadTask[] {
-    return this.tasks.map((t) => ({ ...t, segments: t.segments.map((s) => ({ ...s })) }))
+    return this.tasks.map((t) => ({
+      ...t,
+      segments: t.segments.map((s) => ({ ...s })),
+      fallbackMirrors: t.fallbackMirrors?.map((item) => ({ ...item })),
+      triedMirrorUrls: t.triedMirrorUrls ? [...t.triedMirrorUrls] : undefined,
+    }))
   }
 
   createTask(
@@ -43,6 +64,7 @@ export class DownloadManager {
     saveFolder: string,
     threadCount: number,
     mirrorName?: string,
+    fallbackMirrors?: MirrorFallback[],
   ): DownloadTask {
     const task: DownloadTask = {
       id: randomUUID().replace(/-/g, ''),
@@ -61,6 +83,8 @@ export class DownloadManager {
       threadCount: Math.min(128, Math.max(1, threadCount)),
       supportsRange: false,
       segments: [],
+      fallbackMirrors: uniqueFallbacks(fallbackMirrors, resolvedUrl),
+      triedMirrorUrls: [],
     }
     this.tasks.unshift(task)
     this.persist()
@@ -98,6 +122,7 @@ export class DownloadManager {
     task.progress = 0
     task.statusMessage = ''
     task.segments = []
+    task.triedMirrorUrls = []
     this.persist()
     this.emit()
     void this.run(id)
@@ -122,6 +147,51 @@ export class DownloadManager {
 
   private run(id: string): void {
     void this.runTask(id)
+  }
+
+  private async fillFallbacks(task: DownloadTask): Promise<void> {
+    if ((task.fallbackMirrors?.length ?? 0) > 0) return
+    if (!task.originalUrl?.trim()) return
+    try {
+      const stations = await listAllStations()
+      const results = await testAll(stations, task.originalUrl)
+      task.fallbackMirrors = uniqueFallbacks(
+        results.filter((item) => item.success).map((item) => ({
+          resolvedUrl: item.resolvedUrl,
+          name: item.station.name,
+        })),
+        task.resolvedUrl,
+      )
+    } catch {
+      task.fallbackMirrors = task.fallbackMirrors ?? []
+    }
+  }
+
+  private switchToNextMirror(task: DownloadTask, reason: string): boolean {
+    const tried = new Set(task.triedMirrorUrls ?? [])
+    tried.add(task.resolvedUrl)
+    task.triedMirrorUrls = [...tried]
+    if (tried.size >= MAX_MIRROR_ATTEMPTS) return false
+
+    const next = (task.fallbackMirrors ?? []).find((item) => !tried.has(item.resolvedUrl))
+    if (!next) return false
+
+    try {
+      unlinkSync(`${task.savePath}.tmp`)
+    } catch {
+      /* ignore */
+    }
+
+    task.resolvedUrl = next.resolvedUrl
+    task.mirrorName = next.name
+    task.downloadedBytes = 0
+    task.progress = 0
+    task.totalBytes = 0
+    task.supportsRange = false
+    task.segments = []
+    task.status = 'pending'
+    task.statusMessage = `镜像失败（${reason}），改用 ${next.name}`
+    return true
   }
 
   private async runTask(id: string): Promise<void> {
@@ -165,8 +235,15 @@ export class DownloadManager {
           task.statusMessage = '已暂停'
         }
       } else {
-        task.status = 'failed'
-        task.statusMessage = e instanceof Error ? e.message : String(e)
+        const message = e instanceof Error ? e.message : String(e)
+        await this.fillFallbacks(task)
+        if (this.switchToNextMirror(task, message)) {
+          this.persist()
+          this.emit()
+        } else {
+          task.status = 'failed'
+          task.statusMessage = message
+        }
       }
     } finally {
       this.tokens.delete(id)

@@ -8,7 +8,6 @@ import { createWriteStream } from 'node:fs'
 import { mkdir, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
-import { fetch } from 'undici'
 import type { AppUpdateSnapshot } from '../../shared/types'
 import { listGithubReleases, parseGithubRepoInput } from './githubReleases'
 

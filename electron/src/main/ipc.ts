@@ -107,6 +107,7 @@ export function registerIpc(): void {
         saveFolder: string
         threadCount: number
         mirrorName?: string
+        fallbackMirrors?: import('../shared/types').MirrorFallback[]
       },
     ) => {
       return downloadManager.createTask(
@@ -116,6 +117,7 @@ export function registerIpc(): void {
         payload.saveFolder,
         payload.threadCount,
         payload.mirrorName,
+        payload.fallbackMirrors,
       )
     },
   )

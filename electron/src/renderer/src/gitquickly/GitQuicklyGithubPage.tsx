@@ -15,7 +15,12 @@ import { cn } from '@renderer/lib/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { appendMirrorSpeedResult, sortMirrorSpeedResults } from '../lib/mirror-speed-test'
+import {
+  appendMirrorSpeedResult,
+  fallbackMirrorsFromResults,
+  formatMirrorSpeedLabel,
+  sortMirrorSpeedResults,
+} from '../lib/mirror-speed-test'
 import type { SpeedTestResult } from '../../../../shared/types'
 import { GitQuicklyGithubMirrorsTab } from './GitQuicklyGithubMirrorsTab'
 import { GitQuicklyGithubReleasesTab } from './GitQuicklyGithubReleasesTab'
@@ -47,7 +52,7 @@ function ResultRow({
         <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">{result.resolvedUrl}</span>
       </span>
       <span className={cn('shrink-0 tabular-nums text-xs font-medium', result.success ? 'text-foreground' : 'text-destructive')}>
-        {result.success ? `${result.latencyMs.toFixed(1)} ms` : result.error}
+        {formatMirrorSpeedLabel(result)}
       </span>
     </button>
   )
@@ -146,7 +151,7 @@ export function GitQuicklyGithubPage() {
       setPicked(best)
       setStatus(
         best
-          ? t('gitquickly.github.best', { name: best.station.name, ms: best.latencyMs.toFixed(1) })
+          ? t('gitquickly.github.best', { name: best.station.name, detail: formatMirrorSpeedLabel(best) })
           : t('gitquickly.github.allFailed'),
       )
     } catch (error) {
@@ -169,7 +174,7 @@ export function GitQuicklyGithubPage() {
   const exportResults = async () => {
     const lines = sortMirrorSpeedResults(results).map((row) =>
       row.success
-        ? `${row.station.name}\t${row.latencyMs.toFixed(1)} ms\t${row.resolvedUrl}`
+        ? `${row.station.name}\t${formatMirrorSpeedLabel(row)}\t${row.resolvedUrl}`
         : `${row.station.name}\tFAIL\t${row.error}`,
     )
     try {
@@ -251,7 +256,7 @@ export function GitQuicklyGithubPage() {
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5 motion-reduce:transition-none">
                     <p className="min-w-0 text-sm">
                       <span className="font-medium text-foreground">{picked.station.name}</span>
-                      <span className="ms-2 tabular-nums text-muted-foreground">{picked.latencyMs.toFixed(1)} ms</span>
+                      <span className="ms-2 tabular-nums text-muted-foreground">{formatMirrorSpeedLabel(picked)}</span>
                     </p>
                     <Button variant="secondary" size="sm" onClick={() => void copyBest()}>
                       {t('gitquickly.github.copyBest')}
@@ -378,6 +383,7 @@ export function GitQuicklyGithubPage() {
                   url: url.trim(),
                   resolvedUrl: picked?.resolvedUrl ?? '',
                   mirrorName: picked?.station.name ?? '',
+                  fallbackMirrors: fallbackMirrorsFromResults(results),
                 },
               })
             }

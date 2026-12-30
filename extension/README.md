@@ -25,4 +25,4 @@ Chrome / Edge（Chromium）Manifest V3 配套插件，与桌面端 `127.0.0.1:39
 
 ## 图标
 
-`icons/icon128.png` 可从 `electron/public/gitquickly-logo.jpg` 导出 128×128；未放置时商店加载可能提示缺图标，不影响本地调试。
+扩展图标位于 `icons/`（16 / 32 / 48 / 128），由应用图标 `electron/src/renderer/public/gitquickly-logo.jpg` 导出，已写入 `manifest.json`。
