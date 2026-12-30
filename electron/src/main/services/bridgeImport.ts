@@ -51,7 +51,17 @@ export async function importGithubReleaseAssets(
       continue
     }
 
-    downloadManager.createTask(url, best.resolvedUrl, fileName, folder, threads, best.station.name)
+    downloadManager.createTask(
+      url,
+      best.resolvedUrl,
+      fileName,
+      folder,
+      threads,
+      best.station.name,
+      results
+        .filter((item) => item.success)
+        .map((item) => ({ resolvedUrl: item.resolvedUrl, name: item.station.name })),
+    )
     queued += 1
     onProgress?.({ done, total, fileName, phase: 'queued' })
   }

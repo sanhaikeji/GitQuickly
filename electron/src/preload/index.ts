@@ -58,6 +58,7 @@ const gitQuickly = {
     saveFolder: string
     threadCount: number
     mirrorName?: string
+    fallbackMirrors?: import('../shared/types').MirrorFallback[]
   }) => ipcRenderer.invoke('tasks:create', payload),
   pauseTask: (id: string) => ipcRenderer.invoke('tasks:pause', id),
   resumeTask: (id: string) => ipcRenderer.invoke('tasks:resume', id),

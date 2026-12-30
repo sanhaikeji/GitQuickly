@@ -21,6 +21,13 @@ export interface SpeedTestResult {
   latencyMs: number
   success: boolean
   error: string
+  /** 短时抽样得到的下载速度（字节/秒）；未抽样时省略 */
+  throughputBps?: number
+}
+
+export interface MirrorFallback {
+  resolvedUrl: string
+  name: string
 }
 
 export interface DownloadSegment {
@@ -53,6 +60,12 @@ export interface DownloadTask {
   downloadSpeedBps?: number
   /** 所选 GitHub 镜像站名称（测速结果） */
   mirrorName?: string
+  /** 当前镜像失败后可自动切换的候选（按测速排序） */
+  fallbackMirrors?: MirrorFallback[]
+  /** 本任务已经尝试过的镜像 URL */
+  triedMirrorUrls?: string[]
+  /** GitHub Release 附件的官方 SHA-256（小写 hex），仅来自 GitHub API */
+  expectedSha256?: string
 }
 
 export type ReleaseChannel = 'stable' | 'rc' | 'beta' | 'alpha'

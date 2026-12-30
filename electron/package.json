@@ -14,7 +14,8 @@
     "dist:linux": "npm run build && electron-builder --linux AppImage deb",
     "verify:extension": "node ../scripts/verify-extension-crx.mjs",
     "verify:main": "node ../scripts/verify-main-bundle.mjs",
-    "verify:pack": "npm run build && npm run verify:main && npm run verify:extension"
+    "verify:pack": "npm run build && npm run verify:main && npm run verify:extension",
+    "test": "tsx --test src/main/services/__tests__/*.test.ts"
   },
   "author": "sanhaikeji",
   "homepage": "https://github.com/sanhaikeji/GitQuickly",
@@ -54,6 +55,7 @@
     "electron": "^33.2.1",
     "electron-builder": "^25.1.8",
     "electron-vite": "^2.3.0",
+    "tsx": "^4.23.18",
     "typescript": "^5.7.2",
     "vite": "^5.4.11"
   },
@@ -71,7 +73,10 @@
       {
         "from": "../extension",
         "to": "extension",
-        "filter": ["**/*", "!README.md"]
+        "filter": [
+          "**/*",
+          "!README.md"
+        ]
       }
     ],
     "win": {

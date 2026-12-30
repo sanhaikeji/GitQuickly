@@ -3,9 +3,21 @@
   "name": "GitQuickly 浏览器助手",
   "version": "1.2.0-rc.4",
   "description": "将 GitHub 链接一键发送到 GitQuickly 桌面端测速或下载。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_title": "GitQuickly",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "permissions": ["contextMenus", "activeTab", "storage"],
   "host_permissions": [
