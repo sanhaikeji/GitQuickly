@@ -2,17 +2,17 @@
 
 **免费的 GitHub 下载加速工具：先给镜像测速，再分段把文件拉下来。**
 
-[![下载 Windows 版](https://img.shields.io/badge/下载-v1.2.0--rc.4-2563eb?style=for-the-badge)](https://github.com/sanhaikeji/GitQuickly/releases/tag/v1.2.0-rc.4)
+[![下载 Windows 版](https://img.shields.io/badge/下载-v1.2.0--rc.5-2563eb?style=for-the-badge)](https://github.com/sanhaikeji/GitQuickly/releases/tag/v1.2.0-rc.5)
 
-请从 **[v1.2.0-rc.4 发布页](https://github.com/sanhaikeji/GitQuickly/releases/tag/v1.2.0-rc.4)** 下载，不要用 GitHub 的 “Latest”。  
-`/releases/latest` 目前仍指向 **v1.1.7**，那一版没有浏览器插件。带插件、Release 页拦截下载的是 **1.2.0-rc.4**（预发布）。
+请从 **[v1.2.0-rc.5 发布页](https://github.com/sanhaikeji/GitQuickly/releases/tag/v1.2.0-rc.5)** 下载，不要用 GitHub 的 “Latest”。  
+`/releases/latest` 目前仍指向 **v1.1.7**（无浏览器插件）。带插件与下载加固的是 **1.2.0-rc.5**（预发布）。
 
 | 文件 | 说明 |
 |------|------|
-| [GitQuickly-Setup-1.2.0-rc.4-x64.exe](https://github.com/sanhaikeji/GitQuickly/releases/download/v1.2.0-rc.4/GitQuickly-Setup-1.2.0-rc.4-x64.exe) | Windows 安装版 |
-| [GitQuickly-Portable-1.2.0-rc.4-x64.exe](https://github.com/sanhaikeji/GitQuickly/releases/download/v1.2.0-rc.4/GitQuickly-Portable-1.2.0-rc.4-x64.exe) | Windows 便携版 |
+| [GitQuickly-Setup-1.2.0-rc.5-x64.exe](https://github.com/sanhaikeji/GitQuickly/releases/download/v1.2.0-rc.5/GitQuickly-Setup-1.2.0-rc.5-x64.exe) | Windows 安装版 |
+| [GitQuickly-Portable-1.2.0-rc.5-x64.exe](https://github.com/sanhaikeji/GitQuickly/releases/download/v1.2.0-rc.5/GitQuickly-Portable-1.2.0-rc.5-x64.exe) | Windows 便携版 |
 
-全部版本见 [Releases](https://github.com/sanhaikeji/GitQuickly/releases)。当前安装包是 Windows x64。
+全部版本见 [Releases](https://github.com/sanhaikeji/GitQuickly/releases)。Windows x64 为主；Linux AppImage / deb 见同版本 Release 附件（由 CI 构建）。
 
 ![GitQuickly 界面](screenshot.png)
 
@@ -32,14 +32,14 @@ GitQuickly **通过第三方镜像/中转站**访问 GitHub 上的公开文件�
 
 ## 当前公开安装包有什么
 
-v1.2.0-rc.4 安装包包含：
+v1.2.0-rc.5 安装包包含：
 
-- GitHub 链接的镜像测速与加速下载
-- 多连接分段下载
+- GitHub 链接的镜像测速与加速下载（含短时抽样按真实速度排序）
+- 多连接分段下载；`HEAD` 失败仍可继续；镜像忽略 Range 时自动改单连接，避免坏文件
+- 完成后核对大小；GitHub Release 附件在官方提供 SHA-256 时向 **api.github.com** 校验
+- 当前镜像失败时自动尝试下一个镜像
 - Release 目录浏览
 - 浏览器扩展：把 GitHub 链接发到桌面端（需自行在 Chrome/Edge 开发者模式下安装，尚未上架扩展商店）
-
-仓库主分支里还有这些改进，**要等维护者发布新版本后才会进入安装包**：`HEAD` 失败仍继续下载、镜像忽略 Range 时避免坏文件、核对文件大小、在 GitHub 提供官方 SHA-256 时向 GitHub（不是镜像）校验、镜像失败后自动换下一个、按短时抽样速度给镜像排序，以及扩展图标。
 
 ## 许可与 Motrix 说明
 
@@ -51,5 +51,5 @@ GitQuickly **不是** Motrix，也不是 Motrix 官方插件；下载、测速�
 
 ## 开发者
 
-构建、测试、目录结构和 WinUI 说明见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。  
+构建、测试、**发布 CLI**、目录结构和 WinUI 说明见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。  
 对外介绍文稿见 [`docs/marketing/`](docs/marketing/README.md)。

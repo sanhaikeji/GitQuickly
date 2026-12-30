@@ -49,6 +49,34 @@ Electron 客户端对列表内中转**并发**探测（默认最多 **128** 路�
 - 当前镜像失败时，会按测速结果自动尝试后续镜像。
 - 主进程 HTTP 使用运行时自带 `fetch`（不要在 Electron 33 里加载需要 Node 22 的 `undici` 8）。
 
+## 发布 Electron 版（CLI）
+
+版本号以 `electron/package.json` 的 `version` 为准；`CHANGELOG.md` 需有对应 `## [x.y.z]` 小节；`README.md` 下载链接需同名版本与 `v` tag。
+
+```bash
+# 查看子命令
+node scripts/gitquickly-release.mjs help
+
+# 发版前自检（任意系统）
+node scripts/gitquickly-release.mjs check
+cd electron && npm test
+
+# 本地 Windows 完整流水线：校验 → 测试 → verify:pack → 打包
+node scripts/gitquickly-release.mjs run
+
+# 推荐：打 tag 并推送，由 GitHub Actions 构建并上传安装包
+node scripts/gitquickly-release.mjs run --skip-build --tag --push-tag
+
+# 或在 Windows 本机打包并直传 GitHub（需 GH_TOKEN）
+node scripts/gitquickly-release.mjs run --tag --push-tag --publish
+```
+
+推送 `v*` tag 后会运行 [`.github/workflows/release-electron.yml`](../.github/workflows/release-electron.yml)（Windows Setup/Portable + `latest.yml` + Linux AppImage/deb）。RC 版本（含 `-rc.`）会标记为 GitHub Pre-release。
+
+OneDrive 可能锁住 `electron/release`；仍可用 `scripts/release-electron-win.ps1` 把产物写到 `%TEMP%` 再拷回。
+
+在 `electron/` 目录也可：`npm run release -- check`
+
 ## WinUI
 
 ```powershell
