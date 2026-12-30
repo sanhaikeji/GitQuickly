@@ -217,9 +217,12 @@ function cmdCheck() {
     errors.push(`README.md does not mention tag ${tag}`)
   }
 
-  const tagExists = spawnSync('git', ['rev-parse', tag], { cwd: REPO_ROOT, stdio: 'ignore' })
-  if (tagExists.status === 0) {
-    errors.push(`Git tag ${tag} already exists`)
+  const inCi = Boolean(process.env.CI || process.env.GITHUB_ACTIONS)
+  if (!inCi) {
+    const tagExists = spawnSync('git', ['rev-parse', tag], { cwd: REPO_ROOT, stdio: 'ignore' })
+    if (tagExists.status === 0) {
+      errors.push(`Git tag ${tag} already exists (use a new version or delete the tag first)`)
+    }
   }
 
   if (errors.length > 0) {

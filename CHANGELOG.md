@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- 发布 CLI 的 `check` 在 GitHub Actions（tag 已存在）下不再误报失败；Release workflow 支持 `workflow_dispatch` 按 tag 重跑。
+
 ## [1.2.0-rc.5] - 2026-12-30
 
 ### Added
